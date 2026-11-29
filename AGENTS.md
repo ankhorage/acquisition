@@ -6,7 +6,15 @@
 
 Package: `acquisition`
 
-No package description is declared.
+Title: Acquisition
+
+A standalone Expo application for researching and managing acquisition targets.
+
+Purpose: Materialize the published Acquisition template as a validated web and native application that presents company data and delegates declared external operations to trusted host boundaries.
+
+## Scope and boundaries
+
+No additional scope or architecture facts are declared.
 
 ## Task authority and scope
 
