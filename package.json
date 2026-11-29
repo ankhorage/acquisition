@@ -21,10 +21,17 @@
   },
   "devDependencies": {
     "@ankhorage/ankh": "^0.13.7",
-    "@ankhorage/devtools": "^2.12.2",
-    "typescript": "~6.0.3"
+    "@ankhorage/devtools": "^2.12.4",
+    "typescript": "~6.0.3",
+    "@types/bun": "^1.4.5"
   },
   "scripts": {
-    "devtools:sync": "ankh devtools sync ."
-  }
+    "devtools:sync": "ankh devtools sync .",
+    "lint": "ankhorage-eslint . --max-warnings=0",
+    "lint:fix": "ankhorage-eslint . --fix --max-warnings=0",
+    "format": "ankhorage-prettier --write .",
+    "format:check": "ankhorage-prettier --check .",
+    "knip:check": "ankhorage-knip"
+  },
+  "packageManager": "bun@1.4.2"
 }
