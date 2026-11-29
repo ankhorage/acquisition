@@ -43,9 +43,7 @@
   "settings": {
     "localization": {
       "defaultLocale": "en",
-      "locales": [
-        "en"
-      ]
+      "locales": ["en"]
     }
   },
   "state": {
@@ -69,6 +67,29 @@
         },
         "secretStore": {
           "provider": "supabase-vault"
+        },
+        "auth": {
+          "provider": "supabase",
+          "scope": "global",
+          "flow": {
+            "signInRoute": "sign-in",
+            "signUpRoute": "sign-up",
+            "signOutRoute": "sign-out",
+            "forgotPasswordRoute": "forgot-password",
+            "postSignInRoute": "/",
+            "unauthorizedRoute": "sign-in"
+          },
+          "signIn": {
+            "identifiers": ["email"]
+          },
+          "signUp": {
+            "requiredFields": ["email", "password"],
+            "optionalFields": ["firstName", "lastName"],
+            "signUpPolicy": "autoSignIn"
+          },
+          "profile": {
+            "fields": ["email", "firstName", "lastName"]
+          }
         }
       }
     },
@@ -1649,9 +1670,7 @@
             },
             "fallback": {
               "kind": "literal",
-              "value": [
-                "/companies/wetzikon-technik"
-              ]
+              "value": ["/companies/wetzikon-technik"]
             }
           }
         }
