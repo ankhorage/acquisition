@@ -5,7 +5,11 @@
   "type": "module",
   "main": "expo-router/entry",
   "dependencies": {
-    "@ankhorage/expo-runtime": "^7.3.0",
+    "@ankhorage/contracts": "^28.0.0",
+    "@ankhorage/permissions": "^0.2.64",
+    "@ankhorage/runtime": "^5.7.7",
+    "@ankhorage/zora": "^28.5.0",
+    "@ankhorage/expo-runtime": "^7.8.3",
     "@expo/metro-runtime": "~57.0.19",
     "expo": "57.0.34",
     "expo-router": "~57.0.32",
@@ -14,8 +18,21 @@
     "react-native": "0.86.3",
     "react-native-safe-area-context": "~5.7.0",
     "react-native-screens": "~4.26.0",
-    "react-native-web": "~0.21.3",
-    "@ankhorage/runtime": "^5.6.4",
-    "@ankhorage/zora": "^27.2.0"
-  }
+    "react-native-web": "~0.21.3"
+  },
+  "devDependencies": {
+    "@ankhorage/ankh": "^0.13.7",
+    "@ankhorage/devtools": "^2.12.19",
+    "typescript": "~6.0.3",
+    "@types/bun": "^1.4.5"
+  },
+  "scripts": {
+    "devtools:sync": "ankh devtools sync .",
+    "lint": "ankhorage-eslint . --max-warnings=0",
+    "lint:fix": "ankhorage-eslint . --fix --max-warnings=0",
+    "format": "ankhorage-prettier --write .",
+    "format:check": "ankhorage-prettier --check .",
+    "knip:check": "ankhorage-knip"
+  },
+  "packageManager": "bun@1.4.5"
 }
