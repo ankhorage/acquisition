@@ -1,11 +1,11 @@
 export default {
   expo: {
-    name: 'Acquisition',
-    slug: 'acquisition',
-    scheme: 'acquisition',
+    name: "Acquisition",
+    slug: "acquisition",
+    scheme: "acquisition",
     android: {
-      permissions: [],
-    },
+    "permissions": []
+},
     plugins: [],
   },
 } as const;

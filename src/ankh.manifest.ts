@@ -42,7 +42,9 @@ export default {
           value: {
             fallback: {
               kind: 'literal',
-              value: ['/companies/wetzikon-technik'],
+              value: [
+                '/companies/wetzikon-technik',
+              ],
             },
             kind: 'fallback',
             value: {
@@ -388,29 +390,6 @@ export default {
     },
     environments: {
       local: {
-        auth: {
-          flow: {
-            forgotPasswordRoute: 'forgot-password',
-            postSignInRoute: '/',
-            signInRoute: 'sign-in',
-            signOutRoute: 'sign-out',
-            signUpRoute: 'sign-up',
-            unauthorizedRoute: 'sign-in',
-          },
-          profile: {
-            fields: ['email', 'firstName', 'lastName'],
-          },
-          provider: 'supabase',
-          scope: 'global',
-          signIn: {
-            identifiers: ['email'],
-          },
-          signUp: {
-            optionalFields: ['firstName', 'lastName'],
-            requiredFields: ['email', 'password'],
-            signUpPolicy: 'autoSignIn',
-          },
-        },
         database: {
           provider: 'supabase',
           tier: 'dev',
@@ -895,8 +874,7 @@ export default {
                     ],
                     id: 'company-contacts-wetzikon-technik',
                     props: {
-                      description:
-                        'Local demo contact records. They are not Zefix data and are not persisted.',
+                      description: 'Local demo contact records. They are not Zefix data and are not persisted.',
                       title: 'Contacts',
                     },
                     type: 'Card',
@@ -1188,8 +1166,7 @@ export default {
             children: [],
             id: 'company-contacts-alpenblick-digital',
             props: {
-              description:
-                'Local demo contact records. They are not Zefix data and are not persisted.',
+              description: 'Local demo contact records. They are not Zefix data and are not persisted.',
               title: 'Contacts',
             },
             type: 'Card',
@@ -1418,8 +1395,7 @@ export default {
             children: [],
             id: 'company-contacts-seeblick-architektur',
             props: {
-              description:
-                'Local demo contact records. They are not Zefix data and are not persisted.',
+              description: 'Local demo contact records. They are not Zefix data and are not persisted.',
               title: 'Contacts',
             },
             type: 'Card',
@@ -1671,8 +1647,7 @@ export default {
             ],
             id: 'company-contacts-wetzikon-technik',
             props: {
-              description:
-                'Local demo contact records. They are not Zefix data and are not persisted.',
+              description: 'Local demo contact records. They are not Zefix data and are not persisted.',
               title: 'Contacts',
             },
             type: 'Card',
@@ -1799,7 +1774,9 @@ export default {
   settings: {
     localization: {
       defaultLocale: 'en',
-      locales: ['en'],
+      locales: [
+        'en',
+      ],
     },
   },
   state: {

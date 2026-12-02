@@ -1,20 +1,35 @@
 import type { ReactNode } from 'react';
 import { useMemo } from 'react';
+import { useGlobalSearchParams, usePathname, useRouter } from 'expo-router';
 import {
+  ManifestProvider,
   RuntimeRendererConfigProvider,
   createRuntimeApiCapabilityExecutor,
+  createRuntimeMemoryStateAdapter,
   composeRuntimeCapabilityExecutor,
   type RuntimeApiOperationTransport,
+  type RuntimeCapabilityExecutor,
 } from '@ankhorage/runtime';
+import {
+  createExpoRuntimeEventCapabilityResolver,
+  createExpoRuntimeNavigationExecutor,
+  parseExpoRuntimeRouteParams,
+  resolveExpoRuntimeRouteContext,
+} from '@ankhorage/expo-runtime/capability-bridge';
+import { createLocalRuntimeOperationTransport } from '@ankhorage/expo-runtime/local-operation-transport';
 import { ExpoRuntimeProviders } from '@ankhorage/expo-runtime/providers';
-import { ResponsiveProvider } from '@ankhorage/surface';
 import { createZoraComponentRegistry, ZoraProvider } from '@ankhorage/zora';
+import { ZORA_COMPONENT_META } from '@ankhorage/zora/metadata';
 
 import runtimeManifest from '../ankh.manifest';
-import { runtimeAuthPort } from './runtimeAuth';
 
 const manifest = runtimeManifest;
 const runtimeComponentRegistry = createZoraComponentRegistry();
+const resolveEventCapability = createExpoRuntimeEventCapabilityResolver(ZORA_COMPONENT_META);
+const localRuntimeOperationTransport = createLocalRuntimeOperationTransport({
+  apis: manifest.infra.apis ?? {},
+  host: process.env.EXPO_PUBLIC_ANKH_LOCAL_RUNTIME_HOST_URL,
+});
 
 /** Fail closed when a generated application has no configured trusted broker. */
 function createUnavailableRuntimeOperationTransport(): RuntimeApiOperationTransport {
@@ -26,52 +41,14 @@ function createUnavailableRuntimeOperationTransport(): RuntimeApiOperationTransp
       ok: false,
     });
 }
-
-/** Execute only declared operation identity and binding input against the configured trusted host. */
-function createAuthenticatedRuntimeOperationTransport(
-  auth: Pick<typeof runtimeAuthPort, 'getSession'>,
+/** Route declared internal operations to the explicit local host and external operations to an authenticated broker. */
+function createGeneratedRuntimeOperationTransport(
+  authenticatedTransport: RuntimeApiOperationTransport | undefined,
 ): RuntimeApiOperationTransport {
-  return async ({ apiId, endpointId, input, operationId }) => {
-    const session = await auth.getSession().catch(() => undefined);
-    const accessToken = session?.ok ? session.data?.accessToken?.trim() : undefined;
-    const host = process.env.EXPO_PUBLIC_ANKH_RUNTIME_HOST_URL?.trim();
-    if (!accessToken || !host)
-      return createUnavailableRuntimeOperationTransport()({
-        apiId,
-        endpointId,
-        input,
-        operationId,
-      });
-
-    try {
-      const response = await fetch(
-        new URL(
-          `/api/runtime/external/${encodeURIComponent(apiId)}/${encodeURIComponent(endpointId)}/${encodeURIComponent(operationId)}`,
-          host,
-        ),
-        {
-          body: JSON.stringify({ input }),
-          headers: { authorization: `Bearer ${accessToken}`, 'content-type': 'application/json' },
-          method: 'POST',
-        },
-      );
-      if (!response.ok)
-        return createUnavailableRuntimeOperationTransport()({
-          apiId,
-          endpointId,
-          input,
-          operationId,
-        });
-      return { data: await response.json(), diagnostics: [], ok: true };
-    } catch {
-      return createUnavailableRuntimeOperationTransport()({
-        apiId,
-        endpointId,
-        input,
-        operationId,
-      });
-    }
-  };
+  return (input) =>
+    manifest.infra.apis?.[input.apiId]?.origin === 'internal'
+      ? localRuntimeOperationTransport(input)
+      : authenticatedTransport?.(input) ?? createUnavailableRuntimeOperationTransport()(input);
 }
 
 export function GeneratedRuntimeShell({ children }: { readonly children: ReactNode }) {
@@ -79,32 +56,58 @@ export function GeneratedRuntimeShell({ children }: { readonly children: ReactNo
     () =>
       createRuntimeApiCapabilityExecutor({
         apis: manifest.infra.apis ?? {},
-        operationTransport: createAuthenticatedRuntimeOperationTransport(runtimeAuthPort),
+        operationTransport: createGeneratedRuntimeOperationTransport(undefined),
       }),
     [],
   );
+  // One application-lifetime state store per shell instance keeps embedded scopes isolated.
+  const stateAdapter = useMemo(createRuntimeMemoryStateAdapter, []);
+  const router = useRouter();
+  const pathname = usePathname();
+  const paramsKey = JSON.stringify(useGlobalSearchParams());
+  const routerAdapter = useMemo(
+    () => ({ navigate: (target: { pathname: string; params: Record<string, number | string> }) => router.navigate(target) }),
+    [router],
+  );
+  // The host executor takes precedence over Runtime's API executor, so it delegates everything but navigation.
   const executeCapability = useMemo(
-    () => composeRuntimeCapabilityExecutor({ apiCapabilityExecutor }),
-    [apiCapabilityExecutor],
+    () =>
+      createExpoRuntimeNavigationExecutor({
+        fallback: composeRuntimeCapabilityExecutor({ apiCapabilityExecutor }),
+        navigator: manifest.navigator,
+        router: routerAdapter,
+      }),
+    [apiCapabilityExecutor, routerAdapter],
+  );
+  const routeContext = useMemo(
+    () =>
+      resolveExpoRuntimeRouteContext(manifest.navigator, {
+        params: parseExpoRuntimeRouteParams(paramsKey),
+        pathname,
+      }),
+    // Keyed by the serialized params because the hook returns a fresh object per render.
+    [pathname, paramsKey],
   );
   const runtimeConfig = useMemo(
     () => ({
+      capabilityValues: { 'navigator.route': routeContext },
       executeCapability,
       mediaAssets: manifest.media?.assets,
       registry: runtimeComponentRegistry,
+      resolveEventCapability,
     }),
-    [executeCapability],
+    [executeCapability, routeContext],
   );
 
   return (
-    <ResponsiveProvider>
-      <ZoraProvider>
-        <ExpoRuntimeProviders providers={[]}>
+    <ZoraProvider mode={manifest.activeThemeMode} themeConfig={manifest.themes[manifest.activeThemeId]}>
+      <ExpoRuntimeProviders providers={[]}>
+        <ManifestProvider manifest={manifest} stateAdapter={stateAdapter}>
           <RuntimeRendererConfigProvider value={runtimeConfig}>
             {children}
           </RuntimeRendererConfigProvider>
-        </ExpoRuntimeProviders>
-      </ZoraProvider>
-    </ResponsiveProvider>
+        </ManifestProvider>
+      </ExpoRuntimeProviders>
+    </ZoraProvider>
   );
 }
