@@ -1,6 +1,5 @@
 import type { AppManifest } from '@ankhorage/contracts';
 import { RuntimeScreen } from '@ankhorage/runtime';
-import { createZoraComponentRegistry } from '@ankhorage/zora/registry';
 import { AppBar } from '@ankhorage/zora/app-bar';
 import { SignInForm } from '@ankhorage/zora/auth';
 import { Button } from '@ankhorage/zora/button';
@@ -14,6 +13,7 @@ import { Link } from '@ankhorage/zora/link';
 import { MasterDetail } from '@ankhorage/zora/master-detail';
 import { Pressable } from '@ankhorage/zora/pressable';
 import { RadioGroup } from '@ankhorage/zora/radio';
+import { createZoraComponentRegistry } from '@ankhorage/zora/registry';
 import { SearchInput } from '@ankhorage/zora/search-input';
 import { Select } from '@ankhorage/zora/select';
 import { Heading, Text } from '@ankhorage/zora/text';

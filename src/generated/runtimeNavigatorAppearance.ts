@@ -4,6 +4,7 @@ import { createExpoBundledMediaResolver } from '@ankhorage/expo-runtime/bundled-
 import { compileZoraTheme } from '@ankhorage/zora/theme';
 
 import runtimeManifest from '../ankh.manifest';
+
 import { bundledMediaRegistry } from './runtimeBundledMedia';
 
 const manifest = runtimeManifest;
@@ -21,13 +22,13 @@ const navigationThemeRoles: Readonly<Record<string, string>> = {
 };
 
 export function resolveNavigatorThemeRole({ themeRole }: NavigationThemeRoleReference): string {
-  const color = navigationThemeRoles[themeRole];
+  const color = Object.entries(navigationThemeRoles).find(([role]) => role === themeRole)?.[1];
   if (color === undefined) throw new Error(`Generated Navigator theme role is unsupported: '${themeRole}'.`);
   return color;
 }
 
 export function resolveNavigatorBrandingMedia({ mediaId }: MediaAssetReference) {
-  const asset = manifest.media?.assets[mediaId];
+  const asset = Object.entries(manifest.media?.assets ?? {}).find(([id]) => id === mediaId)?.[1];
   if (asset === undefined) throw new Error(`Generated Navigator branding media is missing: '${mediaId}'.`);
   const source = resolveBundledMedia({ asset });
   if (source === null) throw new Error(`Generated Navigator branding media is not bundled: '${mediaId}'.`);
