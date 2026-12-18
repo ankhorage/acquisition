@@ -7,9 +7,7 @@ import runtimeManifest from '../ankh.manifest';
 import { bundledMediaRegistry } from './runtimeBundledMedia';
 
 const manifest = runtimeManifest;
-const activeTheme = compileZoraTheme(manifest.themes[manifest.activeThemeId])[
-  manifest.activeThemeMode ?? 'light'
-].surfaceTheme;
+const activeTheme = compileZoraTheme(manifest.themes[manifest.activeThemeId])[manifest.activeThemeMode ?? 'light'].surfaceTheme;
 const resolveBundledMedia = createExpoBundledMediaResolver(bundledMediaRegistry);
 const navigationThemeRoles: Readonly<Record<string, string>> = {
   'navigation.background': activeTheme.semantics.brand.strong,
@@ -24,17 +22,14 @@ const navigationThemeRoles: Readonly<Record<string, string>> = {
 
 export function resolveNavigatorThemeRole({ themeRole }: NavigationThemeRoleReference): string {
   const color = navigationThemeRoles[themeRole];
-  if (color === undefined)
-    throw new Error(`Generated Navigator theme role is unsupported: '${themeRole}'.`);
+  if (color === undefined) throw new Error(`Generated Navigator theme role is unsupported: '${themeRole}'.`);
   return color;
 }
 
 export function resolveNavigatorBrandingMedia({ mediaId }: MediaAssetReference) {
   const asset = manifest.media?.assets[mediaId];
-  if (asset === undefined)
-    throw new Error(`Generated Navigator branding media is missing: '${mediaId}'.`);
+  if (asset === undefined) throw new Error(`Generated Navigator branding media is missing: '${mediaId}'.`);
   const source = resolveBundledMedia({ asset });
-  if (source === null)
-    throw new Error(`Generated Navigator branding media is not bundled: '${mediaId}'.`);
+  if (source === null) throw new Error(`Generated Navigator branding media is not bundled: '${mediaId}'.`);
   return source;
 }
