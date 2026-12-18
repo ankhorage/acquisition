@@ -3,19 +3,20 @@
 This standalone Expo project was rematerialized from the published
 `business_productivity/acquisition` template.
 
-- Immutable revision: `acquisition-template-bd392ac284621165`
+- Template: `@ankhorage/templates@13.5.28`
+- Immutable revision: `acquisition-template-10925c1fc7fba53c`
 - Manifest SHA-256:
-  `bd392ac284621165f0b739555c47b41c6ace61f8ae4795a8cd211c1336c05482`
-- Materializer: `@ankhorage/projects@0.7.1`
-- Navigator: `@ankhorage/navigator@3.7.1`
-- Generated-app metadata owner: `@ankhorage/expo-runtime@7.6.0`
-- Runtime bindings: `@ankhorage/runtime@^5.6.4`
-- UI bindings: `@ankhorage/zora@^27.2.0`
+  `10925c1fc7fba53c7b5f9defbf38f8ecf8eeff25595117ed6b61719d46d2c0ec`
+- Materializer: `@ankhorage/projects@1.3.0`
+- Navigator: `@ankhorage/navigator@3.10.13`
+- Generated-app metadata owner: `@ankhorage/expo-runtime@10.2.9`
+- Runtime bindings: `@ankhorage/runtime@^6.4.4`
+- UI bindings: `@ankhorage/zora@^33.1.4`
 
 `ankh.project-revision.json` is the machine-readable revision identity.
 `MATERIALIZATION_FILES.txt` is the complete repository file list. The project
-contains no Vault credentials or other secrets; the Zefix credential reference
-is resolved only by the trusted host at runtime.
+contains no Vault credentials or other secrets; credential references (Zefix,
+database) are resolved only by the trusted host at runtime.
 
 ## Validate locally
 

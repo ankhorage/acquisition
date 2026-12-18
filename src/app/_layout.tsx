@@ -1,32 +1,23 @@
 import { Stack } from 'expo-router';
+
 import { GeneratedRuntimeShell as NavigatorRootLayoutWrapper } from '@/generated/runtimeShell';
+
+export const unstable_settings = { anchor: '(workspace)' };
 
 export default function NavigatorLayout() {
   return (
     <NavigatorRootLayoutWrapper>
-      <Stack initialRouteName="index" screenOptions={{ headerShown: false }}>
+      <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen
-          name="index"
+          name="sign-in"
           options={{
-            title: 'Companies',
+            title: 'Sign in',
           }}
         />
         <Stack.Screen
-          name="company-detail-wetzikon-technik"
+          name="(workspace)"
           options={{
-            title: 'Wetzikon Technik AG',
-          }}
-        />
-        <Stack.Screen
-          name="company-detail-alpenblick-digital"
-          options={{
-            title: 'Alpenblick Digital GmbH',
-          }}
-        />
-        <Stack.Screen
-          name="company-detail-seeblick-architektur"
-          options={{
-            title: 'Seeblick Architektur AG',
+            headerShown: false,
           }}
         />
       </Stack>

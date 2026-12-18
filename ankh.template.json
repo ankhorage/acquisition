@@ -1,6 +1,6 @@
 {
   "package": "@ankhorage/templates",
-  "version": "12.8.3",
+  "version": "13.5.28",
   "projectSlug": "acquisition",
   "displayName": "Acquisition",
   "category": "business_productivity",
@@ -10,6 +10,16 @@
     {
       "mediaId": "acquisition-target",
       "targetPath": "assets/images/svg/acquisition-target.svg",
+      "contentType": "image/svg+xml"
+    },
+    {
+      "mediaId": "company-placeholder",
+      "targetPath": "assets/images/svg/company-placeholder.svg",
+      "contentType": "image/svg+xml"
+    },
+    {
+      "mediaId": "acquisition-flow-mark",
+      "targetPath": "assets/images/svg/acquisition-flow-mark.svg",
       "contentType": "image/svg+xml"
     }
   ]
