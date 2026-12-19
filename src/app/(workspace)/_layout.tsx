@@ -41,9 +41,9 @@ export default function NavigatorLayout() {
     <HeadlessTabsLayout
       appearance={appearance}
       brandingMediaResolver={NavigatorBrandingMediaResolver}
-      themeRoleResolver={NavigatorThemeRoleResolver}
       presentations={presentations}
       routes={routes}
+      themeRoleResolver={NavigatorThemeRoleResolver}
     />
   );
 }

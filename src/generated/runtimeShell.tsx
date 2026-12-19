@@ -84,6 +84,7 @@ const localRuntimeOperationTransport = createLocalRuntimeOperationTransport({
   bearerToken: process.env.EXPO_PUBLIC_ANKH_LOCAL_RUNTIME_BEARER_TOKEN,
   host: process.env.EXPO_PUBLIC_ANKH_LOCAL_RUNTIME_HOST_URL,
 });
+
 /** Fail closed when a generated application has no configured trusted broker. */
 function createUnavailableRuntimeOperationTransport(): RuntimeApiOperationTransport {
   return () =>
@@ -212,7 +213,6 @@ function createAuthRuntimeCapabilityExecutor(
   };
 }
 
-
 /** Route declared internal operations to the explicit local host only for the local target; all other declared APIs require the authenticated broker. */
 function createGeneratedRuntimeOperationTransport(
   authenticatedTransport: RuntimeApiOperationTransport | undefined,
@@ -275,18 +275,13 @@ function useGeneratedRuntimeRouteContext() {
   return routeContext;
 }
 /** Inject the host-owned web provider configuration required by published Map nodes. */
-function resolveGeneratedRuntimeNodeProps({
-  node,
-  props,
-}: RuntimeResolveNodePropsArgs): Record<string, unknown> {
+function resolveGeneratedRuntimeNodeProps({ node, props }: RuntimeResolveNodePropsArgs): Record<string, unknown> {
   if (node.type !== 'Map') return props;
-
   const styleUrl = process.env.EXPO_PUBLIC_ANKH_MAP_WEB_STYLE_URL?.trim();
   const workerUrl = process.env.EXPO_PUBLIC_ANKH_MAP_WEB_WORKER_URL?.trim();
   if (styleUrl === undefined || styleUrl === '' || workerUrl === undefined || workerUrl === '') {
     return props;
   }
-
   return { ...props, web: { styleUrl, workerUrl } };
 }
 /** Render the generated Runtime providers around the application content. */
@@ -315,7 +310,6 @@ export function GeneratedRuntimeShell({ children }: { readonly children: ReactNo
       themeConfig={manifest.themes[manifest.activeThemeId]}
     >
       <StatusBar hidden={hidden} style={style} />
-      
       <ExpoRuntimeProviders providers={[]}>
         <ManifestProvider manifest={manifest} stateAdapter={stateAdapter}>
           <RuntimeRendererConfigProvider value={runtimeConfig}>
@@ -323,7 +317,6 @@ export function GeneratedRuntimeShell({ children }: { readonly children: ReactNo
           </RuntimeRendererConfigProvider>
         </ManifestProvider>
       </ExpoRuntimeProviders>
-      
     </ZoraProvider>
   );
 }

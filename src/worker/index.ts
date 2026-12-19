@@ -1,6 +1,7 @@
 import { createNeonServerCallerAuthenticationPort } from '@ankhorage/auth-neon';
 import { createNeonPostgresAdapter, createNeonPostgresRequestBudget } from '@ankhorage/db-postgres';
 import { createTrustedZefixWorkerEntry } from '@ankhorage/projects/worker';
+
 import database from './database.js';
 
 // Server-only: bundled to dist/worker/index.js, never into the public dist/web assets.
@@ -12,10 +13,10 @@ export default createTrustedZefixWorkerEntry({
   projectId: 'acquisition',
   environment: 'production',
   operations: {
-    'company.search': 'company.search',
-    'company.get-by-uid': 'company.get-by-uid',
-    'legal-form.list': 'legal-form.list',
     'company.discover': 'lindas-zefix.company.discover',
+    'company.get-by-uid': 'company.get-by-uid',
+    'company.search': 'company.search',
+    'legal-form.list': 'legal-form.list',
   },
   database: {
     apis: database.apis,
