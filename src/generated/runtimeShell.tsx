@@ -79,7 +79,6 @@ const runtimeComponentRegistry = createZoraComponentRegistry({
   Timeline,
   View,
 });
-const resolveEventCapability = createExpoRuntimeEventCapabilityResolver(ZORA_COMPONENT_META);
 const localRuntimeOperationTransport = createLocalRuntimeOperationTransport({
   apis: manifest.infra.apis ?? {},
   bearerToken: process.env.EXPO_PUBLIC_ANKH_LOCAL_RUNTIME_BEARER_TOKEN,
@@ -213,6 +212,7 @@ function createAuthRuntimeCapabilityExecutor(
   };
 }
 
+
 /** Route declared internal operations to the explicit local host only for the local target; all other declared APIs require the authenticated broker. */
 function createGeneratedRuntimeOperationTransport(
   authenticatedTransport: RuntimeApiOperationTransport | undefined,
@@ -289,18 +289,14 @@ function resolveGeneratedRuntimeNodeProps({
 
   return { ...props, web: { styleUrl, workerUrl } };
 }
-/** Apply the manifest status bar for the active route; expo-status-bar renders nothing on web. */
-function GeneratedRuntimeStatusBar({ route }: { readonly route: null | string }) {
-  const systemColorScheme = useColorScheme();
-  const { hidden, style } = resolveExpoRuntimeStatusBar(manifest, {
-    route,
-    systemColorScheme,
-  });
-  return <StatusBar hidden={hidden} style={style} />;
-}
 /** Render the generated Runtime providers around the application content. */
 export function GeneratedRuntimeShell({ children }: { readonly children: ReactNode }) {
   const { executeCapability, routeContext, stateAdapter } = useGeneratedRuntimeConfig();
+  const systemColorScheme = useColorScheme();
+  const { hidden, style } = resolveExpoRuntimeStatusBar(manifest, {
+    route: routeContext.route,
+    systemColorScheme,
+  });
   const runtimeConfig = useMemo(
     () => ({
       capabilityValues: { 'navigator.route': routeContext },
@@ -308,7 +304,7 @@ export function GeneratedRuntimeShell({ children }: { readonly children: ReactNo
       executeCapability,
       mediaAssets: manifest.media?.assets,
       registry: runtimeComponentRegistry,
-      resolveEventCapability,
+      resolveEventCapability: createExpoRuntimeEventCapabilityResolver(ZORA_COMPONENT_META),
       resolveNodeProps: resolveGeneratedRuntimeNodeProps,
     }),
     [executeCapability, routeContext],
@@ -318,7 +314,8 @@ export function GeneratedRuntimeShell({ children }: { readonly children: ReactNo
       mode={manifest.activeThemeMode}
       themeConfig={manifest.themes[manifest.activeThemeId]}
     >
-      <GeneratedRuntimeStatusBar route={routeContext.route} />
+      <StatusBar hidden={hidden} style={style} />
+      
       <ExpoRuntimeProviders providers={[]}>
         <ManifestProvider manifest={manifest} stateAdapter={stateAdapter}>
           <RuntimeRendererConfigProvider value={runtimeConfig}>
@@ -326,6 +323,7 @@ export function GeneratedRuntimeShell({ children }: { readonly children: ReactNo
           </RuntimeRendererConfigProvider>
         </ManifestProvider>
       </ExpoRuntimeProviders>
+      
     </ZoraProvider>
   );
 }

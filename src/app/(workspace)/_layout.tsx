@@ -22,14 +22,26 @@ const routes = [
   },
 ] as const;
 const presentations = { compact: 'bottom', expanded: 'sidebar', medium: 'rail' } as const;
-const appearance = { background: { themeRole: 'navigation.background' }, foreground: { themeRole: 'navigation.foreground' }, divider: { themeRole: 'navigation.divider' }, branding: { logo: { mediaId: 'acquisition-flow-mark' }, label: 'ankhorage/flow' }, interaction: { selected: { themeRole: 'navigation.selected' }, hover: { themeRole: 'navigation.hover' }, pressed: { themeRole: 'navigation.pressed' }, disabled: { themeRole: 'navigation.disabled' }, focus: { themeRole: 'navigation.focus' } } } as const;
+const appearance = {
+  background: { themeRole: 'navigation.background' },
+  foreground: { themeRole: 'navigation.foreground' },
+  divider: { themeRole: 'navigation.divider' },
+  branding: { logo: { mediaId: 'acquisition-flow-mark' }, label: 'ankhorage/flow' },
+  interaction: {
+    selected: { themeRole: 'navigation.selected' },
+    hover: { themeRole: 'navigation.hover' },
+    pressed: { themeRole: 'navigation.pressed' },
+    disabled: { themeRole: 'navigation.disabled' },
+    focus: { themeRole: 'navigation.focus' },
+  },
+} as const;
 
 export default function NavigatorLayout() {
   return (
     <HeadlessTabsLayout
       appearance={appearance}
-      themeRoleResolver={NavigatorThemeRoleResolver}
       brandingMediaResolver={NavigatorBrandingMediaResolver}
+      themeRoleResolver={NavigatorThemeRoleResolver}
       presentations={presentations}
       routes={routes}
     />
