@@ -56,7 +56,29 @@ import runtimeManifest from '../ankh.manifest';
 import { runtimeAuthPort } from './runtimeAuth';
 
 const manifest = runtimeManifest;
-const runtimeComponentRegistry = createZoraComponentRegistry({ AppBar, SignInForm, Button, Card, DataTable, DatePicker, Icon, Image, Grid, Screen, Link, MasterDetail, Pressable, RadioGroup, SearchInput, Select, Heading, Text, TextInput, Timeline, View });
+const runtimeComponentRegistry = createZoraComponentRegistry({
+  AppBar,
+  SignInForm,
+  Button,
+  Card,
+  DataTable,
+  DatePicker,
+  Icon,
+  Image,
+  Grid,
+  Screen,
+  Link,
+  MasterDetail,
+  Pressable,
+  RadioGroup,
+  SearchInput,
+  Select,
+  Heading,
+  Text,
+  TextInput,
+  Timeline,
+  View,
+});
 const resolveEventCapability = createExpoRuntimeEventCapabilityResolver(ZORA_COMPONENT_META);
 const localRuntimeOperationTransport = createLocalRuntimeOperationTransport({
   apis: manifest.infra.apis ?? {},
@@ -68,7 +90,11 @@ function createUnavailableRuntimeOperationTransport(): RuntimeApiOperationTransp
   return () =>
     Promise.resolve({
       diagnostics: [
-        { code: 'adapter-error', message: 'The API operation is unavailable.', severity: 'error' },
+        {
+          code: 'adapter-error',
+          message: 'The API operation is unavailable.',
+          severity: 'error',
+        },
       ],
       ok: false,
     });
@@ -115,7 +141,10 @@ async function sendAuthenticatedRuntimeOperationAsync(
     ),
     {
       body: JSON.stringify({ input: serializedInput }),
-      headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+      headers: {
+        authorization: `Bearer ${token}`,
+        'content-type': 'application/json',
+      },
       method: 'POST',
     },
   );
@@ -263,7 +292,10 @@ function resolveGeneratedRuntimeNodeProps({
 /** Apply the manifest status bar for the active route; expo-status-bar renders nothing on web. */
 function GeneratedRuntimeStatusBar({ route }: { readonly route: null | string }) {
   const systemColorScheme = useColorScheme();
-  const { hidden, style } = resolveExpoRuntimeStatusBar(manifest, { route, systemColorScheme });
+  const { hidden, style } = resolveExpoRuntimeStatusBar(manifest, {
+    route,
+    systemColorScheme,
+  });
   return <StatusBar hidden={hidden} style={style} />;
 }
 /** Render the generated Runtime providers around the application content. */

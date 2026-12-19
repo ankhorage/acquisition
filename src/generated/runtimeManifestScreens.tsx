@@ -24,7 +24,29 @@ import { View } from '@ankhorage/zora/view';
 import runtimeManifest from '../ankh.manifest';
 
 const manifest: AppManifest = runtimeManifest;
-const registry = createZoraComponentRegistry({ AppBar, SignInForm, Button, Card, DataTable, DatePicker, Icon, Image, Grid, Screen, Link, MasterDetail, Pressable, RadioGroup, SearchInput, Select, Heading, Text, TextInput, Timeline, View });
+const registry = createZoraComponentRegistry({
+  AppBar,
+  SignInForm,
+  Button,
+  Card,
+  DataTable,
+  DatePicker,
+  Icon,
+  Image,
+  Grid,
+  Screen,
+  Link,
+  MasterDetail,
+  Pressable,
+  RadioGroup,
+  SearchInput,
+  Select,
+  Heading,
+  Text,
+  TextInput,
+  Timeline,
+  View,
+});
 
 function createManifestScreen(screenId: string) {
   const screen = Object.entries(manifest.screens).find(([id]) => id === screenId)?.[1];
