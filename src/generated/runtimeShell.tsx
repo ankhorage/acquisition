@@ -37,7 +37,6 @@ import { runtimeAuthPort } from './runtimeAuth';
 import { runtimeComponentRegistry } from './runtimeComponentRegistry';
 
 const manifest = runtimeManifest;
-const runtimeComponentRegistry = runtimeComponentRegistry;
 const localRuntimeOperationTransport = createLocalRuntimeOperationTransport({
   apis: manifest.infra.apis ?? {},
   bearerToken: process.env.EXPO_PUBLIC_ANKH_LOCAL_RUNTIME_BEARER_TOKEN,

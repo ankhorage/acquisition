@@ -13,7 +13,9 @@ function createManifestScreen(screenId: string) {
     throw new Error(`Generated Runtime screen binding is missing manifest screen '${screenId}'.`);
   }
   return function ManifestScreen() {
-    return <RuntimeScreen manifest={manifest} registry={runtimeComponentRegistry} screen={screen} />;
+    return (
+      <RuntimeScreen manifest={manifest} registry={runtimeComponentRegistry} screen={screen} />
+    );
   };
 }
 
