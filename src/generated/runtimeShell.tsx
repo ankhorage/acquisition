@@ -4,7 +4,9 @@ import type { ReactNode } from 'react';
 import { useMemo } from 'react';
 import { useColorScheme } from 'react-native';
 
+import { isSerializableValue } from '@ankhorage/contracts';
 import {
+  createExpoRuntimeAuthCapabilityExecutor,
   createExpoRuntimeEventCapabilityResolver,
   createExpoRuntimeNavigationExecutor,
   createExpoRuntimeRouterAdapter,
@@ -12,7 +14,10 @@ import {
   resolveExpoRuntimeRouteContext,
   resolveExpoRuntimeStatusBar,
 } from '@ankhorage/expo-runtime/capability-bridge';
-import { createLocalRuntimeOperationTransport } from '@ankhorage/expo-runtime/local-operation-transport';
+import {
+  createAuthenticatedInternalRuntimeOperationTransport,
+  createLocalRuntimeOperationTransport,
+} from '@ankhorage/expo-runtime/local-operation-transport';
 import { ExpoRuntimeProviders } from '@ankhorage/expo-runtime/providers';
 import {
   readAuthenticatedMediaResponseAsync,
@@ -35,12 +40,20 @@ import runtimeManifest from '../ankh.manifest';
 
 import { runtimeAuthPort } from './runtimeAuth';
 import { runtimeComponentRegistry } from './runtimeComponentRegistry';
+import { useGeneratedRuntimeMapMarkerImages } from './runtimeMapMarkerImages';
+import { notifyRuntimeAuthSessionChanged, useRuntimeAuthGuard } from './runtimeNavigatorGuards';
 
 const manifest = runtimeManifest;
 const localRuntimeOperationTransport = createLocalRuntimeOperationTransport({
   apis: manifest.infra.apis ?? {},
-  bearerToken: process.env.EXPO_PUBLIC_ANKH_LOCAL_RUNTIME_BEARER_TOKEN,
-  host: process.env.EXPO_PUBLIC_ANKH_LOCAL_RUNTIME_HOST_URL,
+  bearerToken:
+    typeof process.env.EXPO_PUBLIC_ANKH_LOCAL_RUNTIME_BEARER_TOKEN === 'string'
+      ? process.env.EXPO_PUBLIC_ANKH_LOCAL_RUNTIME_BEARER_TOKEN
+      : undefined,
+  host:
+    typeof process.env.EXPO_PUBLIC_ANKH_LOCAL_RUNTIME_HOST_URL === 'string'
+      ? process.env.EXPO_PUBLIC_ANKH_LOCAL_RUNTIME_HOST_URL
+      : undefined,
 });
 
 /** Fail closed when a generated application has no configured trusted broker. */
@@ -48,11 +61,7 @@ function createUnavailableRuntimeOperationTransport(): RuntimeApiOperationTransp
   return () =>
     Promise.resolve({
       diagnostics: [
-        {
-          code: 'adapter-error',
-          message: 'The API operation is unavailable.',
-          severity: 'error',
-        },
+        { code: 'adapter-error', message: 'The API operation is unavailable.', severity: 'error' },
       ],
       ok: false,
     });
@@ -66,13 +75,13 @@ function resolveAuthenticatedRuntimeOperationHost() {
       : window.location.origin
     : configuredHost;
 }
-/** Execute only declared operation identity and binding input against the configured trusted host. */
+/** Execute declared internal operations at the configured trusted host and preserve the external broker. */
 function createAuthenticatedRuntimeOperationTransport(
   auth: Pick<typeof runtimeAuthPort, 'getSession'>,
 ): RuntimeApiOperationTransport {
   return async (request) => {
     const session = await auth.getSession().catch(() => undefined);
-    const accessToken = session?.ok ? session.data.accessToken.trim() : undefined;
+    const accessToken = session?.ok ? session.data?.accessToken.trim() : undefined;
     const host = resolveAuthenticatedRuntimeOperationHost();
     if (!accessToken || !host) return createUnavailableRuntimeOperationTransport()(request);
     try {
@@ -85,6 +94,23 @@ function createAuthenticatedRuntimeOperationTransport(
 
 /** Send one declared operation to the trusted host and fall back to the unavailable result on any failure. */
 async function sendAuthenticatedRuntimeOperationAsync(
+  request: Parameters<RuntimeApiOperationTransport>[0],
+  token: string,
+  host: string,
+): Promise<Awaited<ReturnType<RuntimeApiOperationTransport>>> {
+  if (manifest.infra.apis?.[request.apiId]?.origin === 'internal') {
+    return createAuthenticatedInternalRuntimeOperationTransport({
+      apis: manifest.infra.apis ?? {},
+      bearerToken: token,
+      fetch,
+      host,
+    })(request);
+  }
+  return sendExternalRuntimeOperationAsync(request, token, host);
+}
+
+/** Keep the external API broker request unchanged. */
+async function sendExternalRuntimeOperationAsync(
   request: Parameters<RuntimeApiOperationTransport>[0],
   token: string,
   host: string,
@@ -106,72 +132,66 @@ async function sendAuthenticatedRuntimeOperationAsync(
       method: 'POST',
     },
   );
-  if (!response.ok) return createUnavailableRuntimeOperationTransport()(request);
+  if (!response.ok)
+    return (
+      (await readDeclaredHostFailureAsync(request, response)) ??
+      createUnavailableRuntimeOperationTransport()(request)
+    );
   const data = await readAuthenticatedMediaResponseAsync(response);
-  if (data === undefined) return createUnavailableRuntimeOperationTransport()(request);
-  return { data, diagnostics: [], ok: true };
+  return isSerializableValue(data)
+    ? { data, diagnostics: [], ok: true }
+    : createUnavailableRuntimeOperationTransport()(request);
 }
 
-/** Read the identifier kind and value plus the secret a declarative auth.signIn binding supplies. */
-function readSignInInput(input: unknown) {
-  const record =
-    typeof input === 'object' && input !== null ? (input as Record<string, unknown>) : {};
-  const identifier =
-    typeof record.identifier === 'object' && record.identifier !== null
-      ? (record.identifier as Record<string, unknown>)
-      : {};
-  const { kind } = identifier;
-  const value = typeof identifier.value === 'string' ? identifier.value.trim() : '';
-  const password = typeof record.password === 'string' ? record.password : '';
-  return (kind === 'email' || kind === 'phone' || kind === 'username') &&
-    value.length > 0 &&
-    password.length > 0
-    ? ({ identifier: { kind, value }, password } as const)
-    : undefined;
-}
+/** Forward a host code only as an exact entry of the allow-list the operation declares for that status. */
+async function readDeclaredHostFailureAsync(
+  request: Parameters<RuntimeApiOperationTransport>[0],
+  response: Response,
+): Promise<Awaited<ReturnType<RuntimeApiOperationTransport>> | undefined> {
+  const endpoints = manifest.infra.apis?.[request.apiId]?.endpoints ?? {};
+  const endpoint = Object.values(endpoints).find(({ id }) => id === request.endpointId);
+  const operation = endpoint?.operations[request.operationId];
+  const declared =
+    response.status === 400
+      ? operation?.validationError
+      : response.status === 409
+        ? operation?.conflictError
+        : undefined;
+  if (declared === undefined) return undefined;
 
-/** Report a failed Auth capability without disclosing provider details. */
-function createAuthFailure(message: string) {
+  const body: unknown = await response.json().catch(() => undefined);
+  const value = declared.codePath
+    .split('.')
+    .reduce<unknown>(
+      (current, key) =>
+        typeof current === 'object' && current !== null
+          ? Object.getOwnPropertyDescriptor(current, key)?.value
+          : undefined,
+      body,
+    );
+  const code = declared.codes.find((candidate) => candidate === value);
+  if (code === undefined || !/^[a-z][a-z0-9_]{0,63}$/.test(code)) return undefined;
+
   return {
-    diagnostics: [{ code: 'adapter-error', message, severity: 'error' }],
+    diagnostics: [{ code, message: 'The API operation was rejected.', severity: 'error' }],
     ok: false,
-  } as const;
+  };
 }
-
-/** Execute auth.signIn and auth.signOut through the configured Auth port; defer api.* and fail closed otherwise. */
-function createAuthRuntimeCapabilityExecutor(
-  apiCapabilityExecutor: RuntimeCapabilityExecutor,
-): RuntimeCapabilityExecutor {
+/** Recheck guarded routes after every declarative Auth transition. */
+function notifyGuardsAfterAuth(executor: RuntimeCapabilityExecutor): RuntimeCapabilityExecutor {
   return async (args) => {
-    if (args.capability === 'auth.signIn') {
-      const input = readSignInInput(args.input);
-      if (input === undefined) return createAuthFailure('Enter your credentials to sign in.');
-      const result = await runtimeAuthPort.signIn(input).catch(() => undefined);
-      return result?.ok
-        ? { data: { authenticated: true }, ok: true }
-        : createAuthFailure('Sign-in failed.');
-    }
-    if (args.capability === 'auth.signOut') {
-      const result = await runtimeAuthPort.signOut().catch(() => undefined);
-      return result?.ok
-        ? { data: { authenticated: false }, ok: true }
-        : createAuthFailure('Sign-out failed.');
-    }
-    if (args.capability.startsWith('api.')) return apiCapabilityExecutor(args);
-    return {
-      diagnostics: [
-        {
-          code: 'missing-operation',
-          message: "Capability '" + args.capability + "' has no configured executor.",
-          severity: 'error',
-        },
-      ],
-      ok: false,
-    };
+    const result = await executor(args);
+    if (
+      args.capability === 'auth.signIn' ||
+      args.capability === 'auth.signUp' ||
+      args.capability === 'auth.signOut'
+    )
+      notifyRuntimeAuthSessionChanged();
+    return result;
   };
 }
 
-/** Route declared internal operations to the explicit local host only for the local target; all other declared APIs require the authenticated broker. */
+/** Route declared internal operations to the explicit local host only for a local target without Auth; all other declared APIs require the authenticated broker. */
 function createGeneratedRuntimeOperationTransport(
   authenticatedTransport: RuntimeApiOperationTransport | undefined,
   localInternalTransportEnabled: boolean,
@@ -209,7 +229,12 @@ function useGeneratedRuntimeCapabilityExecutor() {
       createExpoRuntimeNavigationExecutor({
         fallback: composeRuntimeCapabilityExecutor({
           apiCapabilityExecutor,
-          capabilityExecutor: createAuthRuntimeCapabilityExecutor(apiCapabilityExecutor),
+          capabilityExecutor: notifyGuardsAfterAuth(
+            createExpoRuntimeAuthCapabilityExecutor({
+              authPort: runtimeAuthPort,
+              fallback: apiCapabilityExecutor,
+            }),
+          ),
         }),
         navigator: manifest.navigator,
         router: routerAdapter,
@@ -232,22 +257,33 @@ function useGeneratedRuntimeRouteContext() {
   );
   return routeContext;
 }
-/** Inject the host-owned web provider configuration required by published Map nodes. */
-function resolveGeneratedRuntimeNodeProps({
-  node,
-  props,
-}: RuntimeResolveNodePropsArgs): Record<string, unknown> {
+/** Inject host-owned native artwork and web provider configuration required by published Map nodes. */
+function resolveGeneratedRuntimeNodeProps(
+  nativeMarkerImages: Record<string, unknown> | undefined,
+  { node, props }: RuntimeResolveNodePropsArgs,
+): Record<string, unknown> {
   if (node.type !== 'Map') return props;
-  const styleUrl = process.env.EXPO_PUBLIC_ANKH_MAP_WEB_STYLE_URL?.trim();
-  const workerUrl = process.env.EXPO_PUBLIC_ANKH_MAP_WEB_WORKER_URL?.trim();
-  if (styleUrl === undefined || styleUrl === '' || workerUrl === undefined || workerUrl === '') {
-    return props;
-  }
-  return { ...props, web: { styleUrl, workerUrl } };
+  const styleUrl =
+    typeof process.env.EXPO_PUBLIC_ANKH_MAP_WEB_STYLE_URL === 'string'
+      ? process.env.EXPO_PUBLIC_ANKH_MAP_WEB_STYLE_URL.trim()
+      : undefined;
+  const workerUrl =
+    typeof process.env.EXPO_PUBLIC_ANKH_MAP_WEB_WORKER_URL === 'string'
+      ? process.env.EXPO_PUBLIC_ANKH_MAP_WEB_WORKER_URL.trim()
+      : undefined;
+  return {
+    ...props,
+    ...(nativeMarkerImages === undefined ? {} : { native: { markerImages: nativeMarkerImages } }),
+    ...(styleUrl === undefined || styleUrl === '' || workerUrl === undefined || workerUrl === ''
+      ? {}
+      : { web: { styleUrl, workerUrl } }),
+  };
 }
 /** Render the generated Runtime providers around the application content. */
 export function GeneratedRuntimeShell({ children }: { readonly children: ReactNode }) {
+  const { pending: guardPending, revision: guardRevision } = useRuntimeAuthGuard('/sign-in', '/');
   const { executeCapability, routeContext, stateAdapter } = useGeneratedRuntimeConfig();
+  const nativeMarkerImages = useGeneratedRuntimeMapMarkerImages();
   const systemColorScheme = useColorScheme();
   const { hidden, style } = resolveExpoRuntimeStatusBar(manifest, {
     route: routeContext.route,
@@ -261,9 +297,9 @@ export function GeneratedRuntimeShell({ children }: { readonly children: ReactNo
       mediaAssets: manifest.media?.assets,
       registry: runtimeComponentRegistry,
       resolveEventCapability: createExpoRuntimeEventCapabilityResolver(ZORA_COMPONENT_META),
-      resolveNodeProps: resolveGeneratedRuntimeNodeProps,
+      resolveNodeProps: resolveGeneratedRuntimeNodeProps.bind(undefined, nativeMarkerImages),
     }),
-    [executeCapability, routeContext],
+    [executeCapability, nativeMarkerImages, routeContext],
   );
   return (
     <ZoraProvider
@@ -273,8 +309,8 @@ export function GeneratedRuntimeShell({ children }: { readonly children: ReactNo
       <StatusBar hidden={hidden} style={style} />
       <ExpoRuntimeProviders providers={[]}>
         <ManifestProvider manifest={manifest} stateAdapter={stateAdapter}>
-          <RuntimeRendererConfigProvider value={runtimeConfig}>
-            {children}
+          <RuntimeRendererConfigProvider key={guardRevision} value={runtimeConfig}>
+            {guardPending ? null : children}
           </RuntimeRendererConfigProvider>
         </ManifestProvider>
       </ExpoRuntimeProviders>
