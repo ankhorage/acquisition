@@ -27,6 +27,7 @@ const appearance = {
   foreground: { themeRole: 'navigation.foreground' },
   divider: { themeRole: 'navigation.divider' },
   branding: { logo: { mediaId: 'acquisition-flow-mark' }, label: 'ankhorage/flow' },
+  sidebarBackground: { mediaId: 'acquisition-sidebar-wave' },
   interaction: {
     selected: { themeRole: 'navigation.selected' },
     hover: { themeRole: 'navigation.hover' },

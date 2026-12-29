@@ -83,7 +83,7 @@
           "scope": "global",
           "flow": {
             "signInRoute": "sign-in",
-            "signOutRoute": "sign-out",
+            "signOutRoute": "sign-in",
             "forgotPasswordRoute": "forgot-password",
             "postSignInRoute": "/",
             "unauthorizedRoute": "sign-in"
@@ -105,6 +105,7 @@
               "name": "cloudflare"
             },
             "compatibilityDate": "2026-11-01",
+            "domain": "acquisition.ankhorage.com",
             "assets": {
               "directory": "dist/web"
             },
@@ -147,7 +148,7 @@
           "scope": "global",
           "flow": {
             "signInRoute": "sign-in",
-            "signOutRoute": "sign-out",
+            "signOutRoute": "sign-in",
             "forgotPasswordRoute": "forgot-password",
             "postSignInRoute": "/",
             "unauthorizedRoute": "sign-in"
@@ -851,6 +852,16 @@
           "path": "assets/images/svg/acquisition-flow-mark.svg"
         },
         "contentType": "image/svg+xml"
+      },
+      "acquisition-sidebar-wave": {
+        "id": "acquisition-sidebar-wave",
+        "name": "Violet sidebar waves",
+        "kind": "image",
+        "source": {
+          "kind": "bundled",
+          "path": "assets/images/svg/acquisition-sidebar-wave.svg"
+        },
+        "contentType": "image/svg+xml"
       }
     }
   },
@@ -870,6 +881,7 @@
       },
       {
         "name": "(workspace)",
+        "guards": ["authenticated"],
         "navigator": {
           "type": "tabs",
           "implementation": "headless",
@@ -894,6 +906,9 @@
                 "mediaId": "acquisition-flow-mark"
               },
               "label": "ankhorage/flow"
+            },
+            "sidebarBackground": {
+              "mediaId": "acquisition-sidebar-wave"
             },
             "interaction": {
               "selected": {
@@ -1007,6 +1022,16 @@
                     "size": "h2"
                   }
                 }
+              ],
+              "actions": [
+                {
+                  "id": "acquisition-sign-out",
+                  "type": "Button",
+                  "props": {
+                    "children": "Sign out",
+                    "variant": "ghost"
+                  }
+                }
               ]
             }
           },
@@ -1020,74 +1045,270 @@
             },
             "children": [
               {
-                "id": "acquisition-mark",
-                "type": "Icon",
-                "props": {
-                  "source": {
-                    "mediaId": "acquisition-target"
-                  },
-                  "accessibilityLabel": "Acquisition"
-                }
-              },
-              {
-                "id": "acquisition-title",
-                "type": "Heading",
-                "props": {
-                  "text": "Acquisition",
-                  "level": 1,
-                  "size": "h1"
-                }
-              },
-              {
-                "id": "acquisition-lead",
-                "type": "Text",
-                "props": {
-                  "text": "Find companies in Zefix and add them to your Acquisition list.",
-                  "variant": "lead"
-                }
-              },
-              {
-                "id": "company-search-controls",
+                "id": "acquisition-title-row",
                 "type": "View",
                 "props": {
                   "direction": "row",
-                  "wrap": "wrap",
-                  "gap": "s"
+                  "align": "center",
+                  "gap": "m"
                 },
                 "children": [
                   {
-                    "id": "search-mode",
-                    "type": "Select",
+                    "id": "acquisition-mark",
+                    "type": "Icon",
                     "props": {
-                      "label": "Search by",
-                      "options": [
-                        {
-                          "value": "name",
-                          "label": "Company name"
-                        },
-                        {
-                          "value": "uid",
-                          "label": "UID"
+                      "source": {
+                        "mediaId": "acquisition-target"
+                      },
+                      "accessibilityLabel": "Acquisition",
+                      "color": "primary",
+                      "size": 40
+                    }
+                  },
+                  {
+                    "id": "acquisition-heading",
+                    "type": "View",
+                    "props": {
+                      "flex": 1,
+                      "gap": "xxs"
+                    },
+                    "children": [
+                      {
+                        "id": "acquisition-title",
+                        "type": "Heading",
+                        "props": {
+                          "text": "Acquisition",
+                          "level": 1,
+                          "size": "h1"
                         }
-                      ]
-                    }
+                      },
+                      {
+                        "id": "acquisition-lead",
+                        "type": "Text",
+                        "props": {
+                          "text": "Find companies in Zefix and add them to your Acquisition list.",
+                          "variant": "lead"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "company-filter-bar",
+                "type": "Card",
+                "props": {
+                  "compact": true
+                },
+                "children": [
+                  {
+                    "id": "company-search-controls",
+                    "type": "View",
+                    "props": {
+                      "direction": "row",
+                      "wrap": "wrap",
+                      "gap": "s"
+                    },
+                    "children": [
+                      {
+                        "id": "search-mode",
+                        "type": "Select",
+                        "props": {
+                          "label": "Search by",
+                          "options": [
+                            {
+                              "value": "name",
+                              "label": "Company name"
+                            },
+                            {
+                              "value": "uid",
+                              "label": "UID"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "id": "company-search",
+                        "type": "SearchInput",
+                        "props": {
+                          "value": "",
+                          "placeholder": "Enter a company name or UID",
+                          "clearable": true
+                        }
+                      },
+                      {
+                        "id": "company-search-submit",
+                        "type": "Button",
+                        "props": {
+                          "children": "Search",
+                          "variant": "solid"
+                        }
+                      }
+                    ]
                   },
                   {
-                    "id": "company-search",
-                    "type": "SearchInput",
+                    "id": "company-filters",
+                    "type": "View",
                     "props": {
-                      "value": "",
-                      "placeholder": "Enter a company name or UID",
-                      "clearable": true
-                    }
-                  },
-                  {
-                    "id": "company-search-submit",
-                    "type": "Button",
-                    "props": {
-                      "children": "Search",
-                      "variant": "solid"
-                    }
+                      "direction": "row",
+                      "wrap": "wrap",
+                      "gap": "s",
+                      "accessibilityLabel": "Company filters"
+                    },
+                    "children": [
+                      {
+                        "id": "filter-canton",
+                        "type": "Select",
+                        "props": {
+                          "label": "Canton",
+                          "options": [
+                            {
+                              "value": "",
+                              "label": "All cantons"
+                            },
+                            {
+                              "value": "AG",
+                              "label": "AG"
+                            },
+                            {
+                              "value": "AI",
+                              "label": "AI"
+                            },
+                            {
+                              "value": "AR",
+                              "label": "AR"
+                            },
+                            {
+                              "value": "BE",
+                              "label": "BE"
+                            },
+                            {
+                              "value": "BL",
+                              "label": "BL"
+                            },
+                            {
+                              "value": "BS",
+                              "label": "BS"
+                            },
+                            {
+                              "value": "FR",
+                              "label": "FR"
+                            },
+                            {
+                              "value": "GE",
+                              "label": "GE"
+                            },
+                            {
+                              "value": "GL",
+                              "label": "GL"
+                            },
+                            {
+                              "value": "GR",
+                              "label": "GR"
+                            },
+                            {
+                              "value": "JU",
+                              "label": "JU"
+                            },
+                            {
+                              "value": "LU",
+                              "label": "LU"
+                            },
+                            {
+                              "value": "NE",
+                              "label": "NE"
+                            },
+                            {
+                              "value": "NW",
+                              "label": "NW"
+                            },
+                            {
+                              "value": "OW",
+                              "label": "OW"
+                            },
+                            {
+                              "value": "SG",
+                              "label": "SG"
+                            },
+                            {
+                              "value": "SH",
+                              "label": "SH"
+                            },
+                            {
+                              "value": "SO",
+                              "label": "SO"
+                            },
+                            {
+                              "value": "SZ",
+                              "label": "SZ"
+                            },
+                            {
+                              "value": "TG",
+                              "label": "TG"
+                            },
+                            {
+                              "value": "TI",
+                              "label": "TI"
+                            },
+                            {
+                              "value": "UR",
+                              "label": "UR"
+                            },
+                            {
+                              "value": "VD",
+                              "label": "VD"
+                            },
+                            {
+                              "value": "VS",
+                              "label": "VS"
+                            },
+                            {
+                              "value": "ZG",
+                              "label": "ZG"
+                            },
+                            {
+                              "value": "ZH",
+                              "label": "ZH"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "id": "filter-legal-form",
+                        "type": "Select",
+                        "props": {
+                          "label": "Legal form",
+                          "placeholder": "All legal forms",
+                          "searchable": true,
+                          "options": []
+                        }
+                      },
+                      {
+                        "id": "filter-legal-form-clear",
+                        "type": "Button",
+                        "props": {
+                          "children": "Clear legal form",
+                          "variant": "ghost"
+                        }
+                      },
+                      {
+                        "id": "filter-status",
+                        "type": "Select",
+                        "props": {
+                          "label": "Status",
+                          "options": [
+                            {
+                              "value": "active",
+                              "label": "Active"
+                            },
+                            {
+                              "value": "all",
+                              "label": "All statuses"
+                            }
+                          ]
+                        }
+                      }
+                    ]
                   }
                 ]
               },
@@ -1267,170 +1488,6 @@
                     ]
                   }
                 ]
-              }
-            ]
-          },
-          {
-            "id": "company-filters",
-            "type": "View",
-            "props": {
-              "direction": "row",
-              "wrap": "wrap",
-              "gap": "s",
-              "accessibilityLabel": "Company filters"
-            },
-            "children": [
-              {
-                "id": "filter-canton",
-                "type": "Select",
-                "props": {
-                  "label": "Canton",
-                  "options": [
-                    {
-                      "value": "",
-                      "label": "All cantons"
-                    },
-                    {
-                      "value": "AG",
-                      "label": "AG"
-                    },
-                    {
-                      "value": "AI",
-                      "label": "AI"
-                    },
-                    {
-                      "value": "AR",
-                      "label": "AR"
-                    },
-                    {
-                      "value": "BE",
-                      "label": "BE"
-                    },
-                    {
-                      "value": "BL",
-                      "label": "BL"
-                    },
-                    {
-                      "value": "BS",
-                      "label": "BS"
-                    },
-                    {
-                      "value": "FR",
-                      "label": "FR"
-                    },
-                    {
-                      "value": "GE",
-                      "label": "GE"
-                    },
-                    {
-                      "value": "GL",
-                      "label": "GL"
-                    },
-                    {
-                      "value": "GR",
-                      "label": "GR"
-                    },
-                    {
-                      "value": "JU",
-                      "label": "JU"
-                    },
-                    {
-                      "value": "LU",
-                      "label": "LU"
-                    },
-                    {
-                      "value": "NE",
-                      "label": "NE"
-                    },
-                    {
-                      "value": "NW",
-                      "label": "NW"
-                    },
-                    {
-                      "value": "OW",
-                      "label": "OW"
-                    },
-                    {
-                      "value": "SG",
-                      "label": "SG"
-                    },
-                    {
-                      "value": "SH",
-                      "label": "SH"
-                    },
-                    {
-                      "value": "SO",
-                      "label": "SO"
-                    },
-                    {
-                      "value": "SZ",
-                      "label": "SZ"
-                    },
-                    {
-                      "value": "TG",
-                      "label": "TG"
-                    },
-                    {
-                      "value": "TI",
-                      "label": "TI"
-                    },
-                    {
-                      "value": "UR",
-                      "label": "UR"
-                    },
-                    {
-                      "value": "VD",
-                      "label": "VD"
-                    },
-                    {
-                      "value": "VS",
-                      "label": "VS"
-                    },
-                    {
-                      "value": "ZG",
-                      "label": "ZG"
-                    },
-                    {
-                      "value": "ZH",
-                      "label": "ZH"
-                    }
-                  ]
-                }
-              },
-              {
-                "id": "filter-legal-form",
-                "type": "Select",
-                "props": {
-                  "label": "Legal form",
-                  "placeholder": "All legal forms",
-                  "searchable": true,
-                  "options": []
-                }
-              },
-              {
-                "id": "filter-legal-form-clear",
-                "type": "Button",
-                "props": {
-                  "children": "Clear legal form",
-                  "variant": "ghost"
-                }
-              },
-              {
-                "id": "filter-status",
-                "type": "Select",
-                "props": {
-                  "label": "Status",
-                  "options": [
-                    {
-                      "value": "active",
-                      "label": "Active"
-                    },
-                    {
-                      "value": "all",
-                      "label": "All statuses"
-                    }
-                  ]
-                }
               }
             ]
           },
@@ -1737,43 +1794,10 @@
                             },
                             "children": [
                               {
-                                "id": "company-name-field",
-                                "type": "Text",
+                                "id": "company-basics-list",
+                                "type": "DescriptionList",
                                 "props": {
-                                  "text": "No company selected.",
-                                  "variant": "body"
-                                }
-                              },
-                              {
-                                "id": "company-uid-field",
-                                "type": "Text",
-                                "props": {
-                                  "text": "UID unavailable.",
-                                  "variant": "body"
-                                }
-                              },
-                              {
-                                "id": "company-location-field",
-                                "type": "Text",
-                                "props": {
-                                  "text": "Legal seat unavailable.",
-                                  "variant": "body"
-                                }
-                              },
-                              {
-                                "id": "company-legal-form-field",
-                                "type": "Text",
-                                "props": {
-                                  "text": "Legal form unavailable.",
-                                  "variant": "body"
-                                }
-                              },
-                              {
-                                "id": "company-status-field",
-                                "type": "Text",
-                                "props": {
-                                  "text": "Status unavailable.",
-                                  "variant": "body"
+                                  "items": []
                                 }
                               }
                             ]
@@ -1851,8 +1875,69 @@
                     "size": "h2"
                   }
                 }
+              ],
+              "actions": [
+                {
+                  "id": "acquisition-list-sign-out",
+                  "type": "Button",
+                  "props": {
+                    "children": "Sign out",
+                    "variant": "ghost"
+                  }
+                }
               ]
             }
+          },
+          {
+            "id": "list-page-header",
+            "type": "View",
+            "props": {
+              "direction": "row",
+              "align": "center",
+              "gap": "m",
+              "p": "m"
+            },
+            "children": [
+              {
+                "id": "list-page-mark",
+                "type": "Icon",
+                "props": {
+                  "source": {
+                    "mediaId": "acquisition-target"
+                  },
+                  "accessibilityLabel": "Acquisition",
+                  "color": "primary",
+                  "size": 40
+                }
+              },
+              {
+                "id": "list-page-heading",
+                "type": "View",
+                "props": {
+                  "flex": 1,
+                  "gap": "xxs"
+                },
+                "children": [
+                  {
+                    "id": "list-page-title",
+                    "type": "Heading",
+                    "props": {
+                      "text": "Acquisition",
+                      "level": 1,
+                      "size": "h1"
+                    }
+                  },
+                  {
+                    "id": "list-page-lead",
+                    "type": "Text",
+                    "props": {
+                      "text": "Manage your acquisition list and record call results.",
+                      "variant": "lead"
+                    }
+                  }
+                ]
+              }
+            ]
           },
           {
             "id": "acquisition-list-master-detail",
@@ -1885,7 +1970,7 @@
                         "id": "list-heading",
                         "type": "Heading",
                         "props": {
-                          "text": "Acquisition list",
+                          "text": "Acquisition List",
                           "level": 2,
                           "size": "h2"
                         }
@@ -2027,8 +2112,22 @@
                             "id": "list-company-row-website",
                             "type": "Link",
                             "props": {
-                              "children": "Website",
+                              "children": "",
                               "href": ""
+                            },
+                            "slots": {
+                              "trailing": [
+                                {
+                                  "id": "list-company-row-website-icon",
+                                  "type": "Icon",
+                                  "props": {
+                                    "name": "open-outline",
+                                    "provider": "Ionicons",
+                                    "size": 20,
+                                    "color": "primary"
+                                  }
+                                }
+                              ]
                             }
                           }
                         ]
@@ -2056,28 +2155,13 @@
                     }
                   },
                   {
-                    "id": "list-company-title",
-                    "type": "Heading",
+                    "id": "list-company-header",
+                    "type": "View",
                     "props": {
-                      "text": "Select a company",
-                      "level": 2,
-                      "size": "h2"
-                    }
-                  },
-                  {
-                    "id": "list-company-uid",
-                    "type": "Text",
-                    "props": {
-                      "text": "Select a company from the Acquisition list.",
-                      "variant": "bodySmall"
-                    }
-                  },
-                  {
-                    "id": "list-company-overview",
-                    "type": "Card",
-                    "props": {
-                      "title": "Overview",
-                      "description": "Persisted company master data."
+                      "direction": "row",
+                      "wrap": "wrap",
+                      "align": "flex-start",
+                      "gap": "m"
                     },
                     "children": [
                       {
@@ -2088,232 +2172,49 @@
                             "mediaId": "company-placeholder"
                           },
                           "alt": "Neutral company placeholder",
-                          "width": 48,
-                          "height": 48,
+                          "width": 64,
+                          "height": 64,
                           "radius": "m"
                         }
                       },
                       {
-                        "id": "list-company-name",
-                        "type": "Text",
-                        "props": {
-                          "text": "",
-                          "variant": "body"
-                        }
-                      },
-                      {
-                        "id": "list-company-seat",
-                        "type": "Text",
-                        "props": {
-                          "text": "",
-                          "variant": "bodySmall"
-                        }
-                      },
-                      {
-                        "id": "list-company-legal-form",
-                        "type": "Text",
-                        "props": {
-                          "text": "",
-                          "variant": "bodySmall"
-                        }
-                      }
-                    ]
-                  },
-                  {
-                    "id": "list-company-actions",
-                    "type": "View",
-                    "props": {
-                      "direction": "row",
-                      "wrap": "wrap",
-                      "gap": "s",
-                      "accessibilityLabel": "Company actions"
-                    },
-                    "children": [
-                      {
-                        "id": "list-website-link",
-                        "type": "Link",
-                        "props": {
-                          "children": "Website",
-                          "href": ""
-                        }
-                      },
-                      {
-                        "id": "list-remove",
-                        "type": "Button",
-                        "props": {
-                          "children": "Remove from list",
-                          "variant": "outline"
-                        }
-                      },
-                      {
-                        "id": "list-remove-status",
-                        "type": "Text",
-                        "props": {
-                          "text": "",
-                          "variant": "bodySmall"
-                        }
-                      }
-                    ]
-                  },
-                  {
-                    "id": "list-workflow",
-                    "type": "Card",
-                    "props": {
-                      "title": "Next step",
-                      "description": "Status, follow-up, conversation outcome and notes."
-                    },
-                    "children": [
-                      {
-                        "id": "list-status-select",
-                        "type": "Select",
-                        "props": {
-                          "label": "Status",
-                          "options": [
-                            {
-                              "value": "new",
-                              "label": "New"
-                            },
-                            {
-                              "value": "contacted",
-                              "label": "Contacted"
-                            },
-                            {
-                              "value": "follow-up",
-                              "label": "Follow-up"
-                            },
-                            {
-                              "value": "interested",
-                              "label": "Interested"
-                            },
-                            {
-                              "value": "not-interested",
-                              "label": "Not interested"
-                            }
-                          ]
-                        }
-                      },
-                      {
-                        "id": "list-follow-up-date",
-                        "type": "DatePicker",
-                        "props": {
-                          "label": "Follow-up date"
-                        }
-                      },
-                      {
-                        "id": "list-call-outcome",
-                        "type": "RadioGroup",
-                        "props": {
-                          "orientation": "horizontal",
-                          "presentation": "card",
-                          "options": [
-                            {
-                              "value": "not-reached",
-                              "label": "Not reached"
-                            },
-                            {
-                              "value": "interested",
-                              "label": "Interested"
-                            },
-                            {
-                              "value": "follow-up",
-                              "label": "Follow-up"
-                            },
-                            {
-                              "value": "no-need",
-                              "label": "No need"
-                            }
-                          ]
-                        }
-                      },
-                      {
-                        "id": "list-website-input",
-                        "type": "TextInput",
-                        "props": {
-                          "placeholder": "Company website",
-                          "value": "",
-                          "accessibilityLabel": "Company website",
-                          "multiline": false
-                        }
-                      },
-                      {
-                        "id": "list-notes-input",
-                        "type": "TextInput",
-                        "props": {
-                          "placeholder": "Notes",
-                          "value": "",
-                          "accessibilityLabel": "Notes",
-                          "multiline": true
-                        }
-                      },
-                      {
-                        "id": "list-save",
-                        "type": "Button",
-                        "props": {
-                          "children": "Save changes",
-                          "variant": "solid"
-                        }
-                      },
-                      {
-                        "id": "list-save-status",
-                        "type": "Text",
-                        "props": {
-                          "text": "",
-                          "variant": "bodySmall"
-                        }
-                      }
-                    ]
-                  },
-                  {
-                    "id": "list-contacts",
-                    "type": "Card",
-                    "props": {
-                      "title": "Contacts",
-                      "description": "People to reach at this company."
-                    },
-                    "children": [
-                      {
-                        "id": "list-contact-items",
+                        "id": "list-company-identity",
                         "type": "View",
                         "props": {
-                          "gap": "s",
-                          "accessibilityLabel": "Contact persons"
-                        },
-                        "repeat": {
-                          "source": {
-                            "capability": "api.acquisition.contact.list",
-                            "result": "acquisition.list.contacts",
-                            "path": "data"
-                          },
-                          "itemAlias": "contact",
-                          "empty": [
-                            {
-                              "id": "list-contact-items-empty",
-                              "type": "Text",
-                              "props": {
-                                "text": "No contact persons yet.",
-                                "variant": "bodySmall"
-                              }
-                            }
-                          ]
+                          "flex": 1,
+                          "minWidth": 240,
+                          "gap": "xs"
                         },
                         "children": [
                           {
-                            "id": "list-contact-item",
+                            "id": "list-company-title",
+                            "type": "Heading",
+                            "props": {
+                              "text": "Select a company",
+                              "level": 2,
+                              "size": "h2"
+                            }
+                          },
+                          {
+                            "id": "list-company-meta",
                             "type": "View",
                             "props": {
-                              "gap": "xs"
+                              "direction": "row",
+                              "wrap": "wrap",
+                              "align": "center",
+                              "gap": "m"
                             },
                             "children": [
                               {
-                                "id": "list-contact-name",
+                                "id": "list-company-uid",
                                 "type": "Text",
                                 "props": {
-                                  "text": "",
-                                  "weight": "bold"
+                                  "text": "Select a company from the Acquisition list.",
+                                  "variant": "bodySmall"
                                 }
                               },
                               {
-                                "id": "list-contact-role",
+                                "id": "list-company-seat",
                                 "type": "Text",
                                 "props": {
                                   "text": "",
@@ -2321,44 +2222,334 @@
                                 }
                               },
                               {
-                                "id": "list-contact-email",
-                                "type": "Text",
+                                "id": "list-website-link",
+                                "type": "Link",
                                 "props": {
-                                  "text": "",
-                                  "variant": "bodySmall"
+                                  "children": "",
+                                  "href": ""
+                                },
+                                "slots": {
+                                  "trailing": [
+                                    {
+                                      "id": "list-website-link-icon",
+                                      "type": "Icon",
+                                      "props": {
+                                        "name": "open-outline",
+                                        "provider": "Ionicons",
+                                        "size": 20,
+                                        "color": "primary"
+                                      }
+                                    }
+                                  ]
                                 }
                               },
                               {
-                                "id": "list-contact-phone",
-                                "type": "Text",
+                                "id": "list-company-status",
+                                "type": "Badge",
                                 "props": {
-                                  "text": "",
-                                  "variant": "bodySmall"
+                                  "children": "No status",
+                                  "color": "primary",
+                                  "variant": "soft"
                                 }
-                              },
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "id": "list-company-actions",
+                        "type": "View",
+                        "props": {
+                          "gap": "xs",
+                          "accessibilityLabel": "Company actions"
+                        },
+                        "children": [
+                          {
+                            "id": "list-remove",
+                            "type": "Button",
+                            "props": {
+                              "children": "Remove from list",
+                              "variant": "outline",
+                              "leadingIcon": {
+                                "name": "trash-outline",
+                                "provider": "Ionicons"
+                              }
+                            }
+                          },
+                          {
+                            "id": "list-remove-status",
+                            "type": "Text",
+                            "props": {
+                              "text": "",
+                              "variant": "bodySmall"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "list-detail-grid",
+                    "type": "Grid",
+                    "props": {
+                      "cols": 2,
+                      "minItemWidth": 320,
+                      "gap": "m"
+                    },
+                    "children": [
+                      {
+                        "id": "list-detail-left",
+                        "type": "View",
+                        "props": {
+                          "gap": "m"
+                        },
+                        "children": [
+                          {
+                            "id": "list-company-overview",
+                            "type": "Card",
+                            "props": {
+                              "title": "Company Basics"
+                            },
+                            "children": [
                               {
-                                "id": "list-contact-actions",
+                                "id": "list-company-basics",
+                                "type": "DescriptionList",
+                                "props": {
+                                  "items": []
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "id": "list-contacts",
+                            "type": "Card",
+                            "props": {},
+                            "children": [
+                              {
+                                "id": "list-contacts-heading",
                                 "type": "View",
                                 "props": {
                                   "direction": "row",
-                                  "wrap": "wrap",
+                                  "align": "center",
                                   "gap": "s"
                                 },
                                 "children": [
                                   {
-                                    "id": "list-contact-call",
-                                    "type": "Link",
+                                    "id": "list-contacts-heading-icon",
+                                    "type": "Icon",
                                     "props": {
-                                      "children": "Call",
-                                      "href": ""
+                                      "name": "people-outline",
+                                      "provider": "Ionicons",
+                                      "size": 20,
+                                      "color": "primary"
                                     }
                                   },
                                   {
-                                    "id": "list-contact-mail",
-                                    "type": "Link",
+                                    "id": "list-contacts-heading-title",
+                                    "type": "Heading",
                                     "props": {
-                                      "children": "Email",
-                                      "href": ""
+                                      "text": "Contacts",
+                                      "level": 3,
+                                      "size": "h3"
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "list-contact-items",
+                                "type": "View",
+                                "props": {
+                                  "gap": "s",
+                                  "accessibilityLabel": "Contact persons"
+                                },
+                                "repeat": {
+                                  "source": {
+                                    "capability": "api.acquisition.contact.list",
+                                    "result": "acquisition.list.contacts",
+                                    "path": "data"
+                                  },
+                                  "itemAlias": "contact",
+                                  "empty": [
+                                    {
+                                      "id": "list-contact-items-empty",
+                                      "type": "Text",
+                                      "props": {
+                                        "text": "No contact persons yet.",
+                                        "variant": "bodySmall"
+                                      }
+                                    }
+                                  ]
+                                },
+                                "children": [
+                                  {
+                                    "id": "list-contact-item",
+                                    "type": "View",
+                                    "props": {
+                                      "direction": "row",
+                                      "wrap": "wrap",
+                                      "align": "center",
+                                      "gap": "m",
+                                      "py": "s"
+                                    },
+                                    "children": [
+                                      {
+                                        "id": "list-contact-avatar",
+                                        "type": "Icon",
+                                        "props": {
+                                          "name": "person-outline",
+                                          "provider": "Ionicons",
+                                          "size": 20,
+                                          "color": "primary"
+                                        }
+                                      },
+                                      {
+                                        "id": "list-contact-identity",
+                                        "type": "View",
+                                        "props": {
+                                          "flex": 1,
+                                          "minWidth": 120,
+                                          "gap": "xxs"
+                                        },
+                                        "children": [
+                                          {
+                                            "id": "list-contact-name",
+                                            "type": "Text",
+                                            "props": {
+                                              "text": "",
+                                              "weight": "bold"
+                                            }
+                                          },
+                                          {
+                                            "id": "list-contact-role",
+                                            "type": "Text",
+                                            "props": {
+                                              "text": "",
+                                              "variant": "bodySmall"
+                                            }
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "id": "list-contact-actions",
+                                        "type": "View",
+                                        "props": {
+                                          "flex": 1,
+                                          "minWidth": 180,
+                                          "gap": "xs"
+                                        },
+                                        "children": [
+                                          {
+                                            "id": "list-contact-mail",
+                                            "type": "Link",
+                                            "props": {
+                                              "children": "",
+                                              "href": ""
+                                            },
+                                            "slots": {
+                                              "leading": [
+                                                {
+                                                  "id": "list-contact-mail-icon",
+                                                  "type": "Icon",
+                                                  "props": {
+                                                    "name": "mail-outline",
+                                                    "provider": "Ionicons",
+                                                    "size": 20,
+                                                    "color": "primary"
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          },
+                                          {
+                                            "id": "list-contact-call",
+                                            "type": "Link",
+                                            "props": {
+                                              "children": "",
+                                              "href": ""
+                                            },
+                                            "slots": {
+                                              "leading": [
+                                                {
+                                                  "id": "list-contact-call-icon",
+                                                  "type": "Icon",
+                                                  "props": {
+                                                    "name": "call-outline",
+                                                    "provider": "Ionicons",
+                                                    "size": 20,
+                                                    "color": "primary"
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "list-contact-form",
+                                "type": "View",
+                                "props": {
+                                  "gap": "s",
+                                  "accessibilityLabel": "Add contact person"
+                                },
+                                "children": [
+                                  {
+                                    "id": "list-contact-name-input",
+                                    "type": "TextInput",
+                                    "props": {
+                                      "placeholder": "Contact name",
+                                      "value": "",
+                                      "accessibilityLabel": "Contact name",
+                                      "multiline": false
+                                    }
+                                  },
+                                  {
+                                    "id": "list-contact-role-input",
+                                    "type": "TextInput",
+                                    "props": {
+                                      "placeholder": "Role",
+                                      "value": "",
+                                      "accessibilityLabel": "Role",
+                                      "multiline": false
+                                    }
+                                  },
+                                  {
+                                    "id": "list-contact-email-input",
+                                    "type": "TextInput",
+                                    "props": {
+                                      "placeholder": "Email address",
+                                      "value": "",
+                                      "accessibilityLabel": "Email address",
+                                      "multiline": false
+                                    }
+                                  },
+                                  {
+                                    "id": "list-contact-phone-input",
+                                    "type": "TextInput",
+                                    "props": {
+                                      "placeholder": "Phone number",
+                                      "value": "",
+                                      "accessibilityLabel": "Phone number",
+                                      "multiline": false
+                                    }
+                                  },
+                                  {
+                                    "id": "list-contact-add",
+                                    "type": "Button",
+                                    "props": {
+                                      "children": "Add contact",
+                                      "variant": "outline"
+                                    }
+                                  },
+                                  {
+                                    "id": "list-contact-status",
+                                    "type": "Text",
+                                    "props": {
+                                      "text": "",
+                                      "variant": "bodySmall"
                                     }
                                   }
                                 ]
@@ -2368,154 +2559,296 @@
                         ]
                       },
                       {
-                        "id": "list-contact-form",
+                        "id": "list-detail-right",
                         "type": "View",
                         "props": {
-                          "gap": "s",
-                          "accessibilityLabel": "Add contact person"
+                          "gap": "m"
                         },
                         "children": [
                           {
-                            "id": "list-contact-name-input",
-                            "type": "TextInput",
-                            "props": {
-                              "placeholder": "Contact name",
-                              "value": "",
-                              "accessibilityLabel": "Contact name",
-                              "multiline": false
-                            }
-                          },
-                          {
-                            "id": "list-contact-role-input",
-                            "type": "TextInput",
-                            "props": {
-                              "placeholder": "Role",
-                              "value": "",
-                              "accessibilityLabel": "Role",
-                              "multiline": false
-                            }
-                          },
-                          {
-                            "id": "list-contact-email-input",
-                            "type": "TextInput",
-                            "props": {
-                              "placeholder": "Email address",
-                              "value": "",
-                              "accessibilityLabel": "Email address",
-                              "multiline": false
-                            }
-                          },
-                          {
-                            "id": "list-contact-phone-input",
-                            "type": "TextInput",
-                            "props": {
-                              "placeholder": "Phone number",
-                              "value": "",
-                              "accessibilityLabel": "Phone number",
-                              "multiline": false
-                            }
-                          },
-                          {
-                            "id": "list-contact-add",
-                            "type": "Button",
-                            "props": {
-                              "children": "Add contact",
-                              "variant": "outline"
-                            }
-                          },
-                          {
-                            "id": "list-contact-status",
-                            "type": "Text",
-                            "props": {
-                              "text": "",
-                              "variant": "bodySmall"
-                            }
-                          }
-                        ]
-                      }
-                    ]
-                  },
-                  {
-                    "id": "list-activities",
-                    "type": "Card",
-                    "props": {
-                      "title": "History",
-                      "description": "Chronological log, newest first."
-                    },
-                    "children": [
-                      {
-                        "id": "list-activity-timeline",
-                        "type": "Timeline",
-                        "props": {
-                          "items": [],
-                          "compact": true
-                        }
-                      },
-                      {
-                        "id": "list-activity-form",
-                        "type": "View",
-                        "props": {
-                          "gap": "s",
-                          "accessibilityLabel": "Log activity"
-                        },
-                        "children": [
-                          {
-                            "id": "list-activity-kind-select",
-                            "type": "Select",
-                            "props": {
-                              "label": "Kind",
-                              "options": [
-                                {
-                                  "value": "call",
-                                  "label": "Call"
+                            "id": "list-activities",
+                            "type": "Card",
+                            "props": {},
+                            "children": [
+                              {
+                                "id": "list-activities-heading",
+                                "type": "View",
+                                "props": {
+                                  "direction": "row",
+                                  "align": "center",
+                                  "gap": "s"
                                 },
-                                {
-                                  "value": "email",
-                                  "label": "Email"
-                                },
-                                {
-                                  "value": "meeting",
-                                  "label": "Meeting"
-                                },
-                                {
-                                  "value": "note",
-                                  "label": "Note"
+                                "children": [
+                                  {
+                                    "id": "list-activities-heading-icon",
+                                    "type": "Icon",
+                                    "props": {
+                                      "name": "time-outline",
+                                      "provider": "Ionicons",
+                                      "size": 20,
+                                      "color": "primary"
+                                    }
+                                  },
+                                  {
+                                    "id": "list-activities-heading-title",
+                                    "type": "Heading",
+                                    "props": {
+                                      "text": "History",
+                                      "level": 3,
+                                      "size": "h3"
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "list-activity-timeline",
+                                "type": "Timeline",
+                                "props": {
+                                  "items": [],
+                                  "compact": true
                                 }
-                              ]
-                            }
+                              },
+                              {
+                                "id": "list-activity-form",
+                                "type": "View",
+                                "props": {
+                                  "gap": "s",
+                                  "accessibilityLabel": "Log activity"
+                                },
+                                "children": [
+                                  {
+                                    "id": "list-activity-kind-select",
+                                    "type": "Select",
+                                    "props": {
+                                      "label": "Kind",
+                                      "options": [
+                                        {
+                                          "value": "call",
+                                          "label": "Call"
+                                        },
+                                        {
+                                          "value": "email",
+                                          "label": "Email"
+                                        },
+                                        {
+                                          "value": "meeting",
+                                          "label": "Meeting"
+                                        },
+                                        {
+                                          "value": "note",
+                                          "label": "Note"
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  {
+                                    "id": "list-activity-date-picker",
+                                    "type": "DatePicker",
+                                    "props": {
+                                      "label": "Date"
+                                    }
+                                  },
+                                  {
+                                    "id": "list-activity-summary-input",
+                                    "type": "TextInput",
+                                    "props": {
+                                      "placeholder": "What happened?",
+                                      "value": "",
+                                      "accessibilityLabel": "What happened?",
+                                      "multiline": false
+                                    }
+                                  },
+                                  {
+                                    "id": "list-activity-add",
+                                    "type": "Button",
+                                    "props": {
+                                      "children": "Log activity",
+                                      "variant": "outline"
+                                    }
+                                  },
+                                  {
+                                    "id": "list-activity-status",
+                                    "type": "Text",
+                                    "props": {
+                                      "text": "",
+                                      "variant": "bodySmall"
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
                           },
                           {
-                            "id": "list-activity-date-picker",
-                            "type": "DatePicker",
-                            "props": {
-                              "label": "Date"
-                            }
-                          },
-                          {
-                            "id": "list-activity-summary-input",
-                            "type": "TextInput",
-                            "props": {
-                              "placeholder": "What happened?",
-                              "value": "",
-                              "accessibilityLabel": "What happened?",
-                              "multiline": false
-                            }
-                          },
-                          {
-                            "id": "list-activity-add",
-                            "type": "Button",
-                            "props": {
-                              "children": "Log activity",
-                              "variant": "outline"
-                            }
-                          },
-                          {
-                            "id": "list-activity-status",
-                            "type": "Text",
-                            "props": {
-                              "text": "",
-                              "variant": "bodySmall"
-                            }
+                            "id": "list-workflow",
+                            "type": "Card",
+                            "props": {},
+                            "children": [
+                              {
+                                "id": "list-workflow-heading",
+                                "type": "View",
+                                "props": {
+                                  "direction": "row",
+                                  "align": "center",
+                                  "gap": "s"
+                                },
+                                "children": [
+                                  {
+                                    "id": "list-workflow-heading-icon",
+                                    "type": "Icon",
+                                    "props": {
+                                      "name": "flag-outline",
+                                      "provider": "Ionicons",
+                                      "size": 20,
+                                      "color": "primary"
+                                    }
+                                  },
+                                  {
+                                    "id": "list-workflow-heading-title",
+                                    "type": "Heading",
+                                    "props": {
+                                      "text": "Next Step",
+                                      "level": 3,
+                                      "size": "h3"
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "list-follow-up-date",
+                                "type": "DatePicker",
+                                "props": {
+                                  "label": "Follow-up date"
+                                }
+                              },
+                              {
+                                "id": "list-call-outcome-label",
+                                "type": "Text",
+                                "props": {
+                                  "text": "Call result",
+                                  "variant": "bodySmall"
+                                }
+                              },
+                              {
+                                "id": "list-call-outcome-scroll",
+                                "type": "ScrollView",
+                                "props": {
+                                  "horizontal": true
+                                },
+                                "children": [
+                                  {
+                                    "id": "list-call-outcome",
+                                    "type": "SegmentedControl",
+                                    "props": {
+                                      "items": [
+                                        {
+                                          "value": "not-reached",
+                                          "label": "Not reached",
+                                          "icon": {
+                                            "name": "call-outline",
+                                            "provider": "Ionicons"
+                                          }
+                                        },
+                                        {
+                                          "value": "interested",
+                                          "label": "Interested",
+                                          "icon": {
+                                            "name": "checkmark-outline",
+                                            "provider": "Ionicons"
+                                          }
+                                        },
+                                        {
+                                          "value": "follow-up",
+                                          "label": "Follow-up",
+                                          "icon": {
+                                            "name": "calendar-outline",
+                                            "provider": "Ionicons"
+                                          }
+                                        },
+                                        {
+                                          "value": "no-need",
+                                          "label": "No need",
+                                          "icon": {
+                                            "name": "close-outline",
+                                            "provider": "Ionicons"
+                                          }
+                                        }
+                                      ],
+                                      "presentation": "icon-text",
+                                      "size": "s"
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "id": "list-status-select",
+                                "type": "Select",
+                                "props": {
+                                  "label": "Status",
+                                  "options": [
+                                    {
+                                      "value": "new",
+                                      "label": "New"
+                                    },
+                                    {
+                                      "value": "contacted",
+                                      "label": "Contacted"
+                                    },
+                                    {
+                                      "value": "follow-up",
+                                      "label": "Follow-up"
+                                    },
+                                    {
+                                      "value": "interested",
+                                      "label": "Interested"
+                                    },
+                                    {
+                                      "value": "not-interested",
+                                      "label": "Not interested"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "id": "list-website-input",
+                                "type": "TextInput",
+                                "props": {
+                                  "placeholder": "Company website",
+                                  "value": "",
+                                  "accessibilityLabel": "Company website",
+                                  "multiline": false
+                                }
+                              },
+                              {
+                                "id": "list-notes-input",
+                                "type": "TextInput",
+                                "props": {
+                                  "placeholder": "Notes",
+                                  "value": "",
+                                  "accessibilityLabel": "Notes",
+                                  "multiline": true
+                                }
+                              },
+                              {
+                                "id": "list-save",
+                                "type": "Button",
+                                "props": {
+                                  "children": "Save changes",
+                                  "variant": "solid",
+                                  "leadingIcon": {
+                                    "name": "save-outline",
+                                    "provider": "Ionicons"
+                                  }
+                                }
+                              },
+                              {
+                                "id": "list-save-status",
+                                "type": "Text",
+                                "props": {
+                                  "text": "",
+                                  "variant": "bodySmall"
+                                }
+                              }
+                            ]
                           }
                         ]
                       }
@@ -2574,6 +2907,38 @@
               "source": {
                 "capability": "auth.signIn",
                 "result": "acquisition.auth.signIn"
+              },
+              "operator": "exists"
+            }
+          }
+        ]
+      }
+    },
+    "acquisition-sign-out": {
+      "componentId": "acquisition-sign-out",
+      "componentType": "Button",
+      "events": {
+        "press": [
+          {
+            "target": {
+              "capability": "auth.signOut",
+              "result": "acquisition-sign-out.result"
+            }
+          },
+          {
+            "target": {
+              "capability": "navigator.navigate",
+              "input": {
+                "route": {
+                  "kind": "literal",
+                  "value": "/sign-in"
+                }
+              }
+            },
+            "when": {
+              "source": {
+                "capability": "auth.signOut",
+                "result": "acquisition-sign-out.result"
               },
               "operator": "exists"
             }
@@ -4831,97 +5196,190 @@
         }
       }
     },
-    "company-name-field": {
-      "componentId": "company-name-field",
-      "componentType": "Text",
+    "company-basics-list": {
+      "componentId": "company-basics-list",
+      "componentType": "DescriptionList",
       "props": {
-        "text": {
+        "items": {
           "value": {
-            "kind": "fallback",
-            "value": {
-              "capability": "state.acquisition",
-              "path": "selectedCompany.name"
-            },
-            "fallback": {
-              "kind": "literal",
-              "value": "No company selected."
-            }
-          }
-        }
-      }
-    },
-    "company-uid-field": {
-      "componentId": "company-uid-field",
-      "componentType": "Text",
-      "props": {
-        "text": {
-          "value": {
-            "kind": "fallback",
-            "value": {
-              "capability": "state.acquisition",
-              "path": "selectedCompany.uid"
-            },
-            "fallback": {
-              "kind": "literal",
-              "value": "UID unavailable."
-            }
-          }
-        }
-      }
-    },
-    "company-location-field": {
-      "componentId": "company-location-field",
-      "componentType": "Text",
-      "props": {
-        "text": {
-          "value": {
-            "kind": "fallback",
-            "value": {
-              "capability": "state.acquisition",
-              "path": "selectedCompany.legalSeat"
-            },
-            "fallback": {
-              "kind": "literal",
-              "value": "Legal seat unavailable."
-            }
-          }
-        }
-      }
-    },
-    "company-legal-form-field": {
-      "componentId": "company-legal-form-field",
-      "componentType": "Text",
-      "props": {
-        "text": {
-          "value": {
-            "kind": "fallback",
-            "value": {
-              "capability": "state.acquisition",
-              "path": "selectedCompany.legalForm.uid"
-            },
-            "fallback": {
-              "kind": "literal",
-              "value": "Legal form unavailable."
-            }
-          }
-        }
-      }
-    },
-    "company-status-field": {
-      "componentId": "company-status-field",
-      "componentType": "Text",
-      "props": {
-        "text": {
-          "value": {
-            "kind": "fallback",
-            "value": {
-              "capability": "state.acquisition",
-              "path": "selectedCompany.status"
-            },
-            "fallback": {
-              "kind": "literal",
-              "value": "Status unavailable."
-            }
+            "kind": "array",
+            "items": [
+              {
+                "kind": "object",
+                "fields": {
+                  "id": {
+                    "kind": "literal",
+                    "value": "name"
+                  },
+                  "label": {
+                    "kind": "literal",
+                    "value": "Company name"
+                  },
+                  "icon": {
+                    "kind": "literal",
+                    "value": {
+                      "name": "person-outline",
+                      "provider": "Ionicons"
+                    }
+                  },
+                  "value": {
+                    "kind": "fallback",
+                    "value": {
+                      "kind": "transform",
+                      "value": {
+                        "capability": "state.acquisition",
+                        "path": "selectedCompany.name"
+                      },
+                      "transforms": ["string"]
+                    },
+                    "fallback": {
+                      "kind": "literal",
+                      "value": "No company selected."
+                    }
+                  }
+                }
+              },
+              {
+                "kind": "object",
+                "fields": {
+                  "id": {
+                    "kind": "literal",
+                    "value": "uid"
+                  },
+                  "label": {
+                    "kind": "literal",
+                    "value": "UID"
+                  },
+                  "icon": {
+                    "kind": "literal",
+                    "value": {
+                      "name": "business-outline",
+                      "provider": "Ionicons"
+                    }
+                  },
+                  "value": {
+                    "kind": "fallback",
+                    "value": {
+                      "kind": "transform",
+                      "value": {
+                        "capability": "state.acquisition",
+                        "path": "selectedCompany.uid"
+                      },
+                      "transforms": ["string"]
+                    },
+                    "fallback": {
+                      "kind": "literal",
+                      "value": "UID unavailable."
+                    }
+                  }
+                }
+              },
+              {
+                "kind": "object",
+                "fields": {
+                  "id": {
+                    "kind": "literal",
+                    "value": "location"
+                  },
+                  "label": {
+                    "kind": "literal",
+                    "value": "Location"
+                  },
+                  "icon": {
+                    "kind": "literal",
+                    "value": {
+                      "name": "location-outline",
+                      "provider": "Ionicons"
+                    }
+                  },
+                  "value": {
+                    "kind": "fallback",
+                    "value": {
+                      "kind": "transform",
+                      "value": {
+                        "capability": "state.acquisition",
+                        "path": "selectedCompany.legalSeat"
+                      },
+                      "transforms": ["string"]
+                    },
+                    "fallback": {
+                      "kind": "literal",
+                      "value": "Legal seat unavailable."
+                    }
+                  }
+                }
+              },
+              {
+                "kind": "object",
+                "fields": {
+                  "id": {
+                    "kind": "literal",
+                    "value": "legal-form"
+                  },
+                  "label": {
+                    "kind": "literal",
+                    "value": "Legal form"
+                  },
+                  "icon": {
+                    "kind": "literal",
+                    "value": {
+                      "name": "layers-outline",
+                      "provider": "Ionicons"
+                    }
+                  },
+                  "value": {
+                    "kind": "fallback",
+                    "value": {
+                      "kind": "transform",
+                      "value": {
+                        "capability": "state.acquisition",
+                        "path": "selectedCompany.legalForm.uid"
+                      },
+                      "transforms": ["string"]
+                    },
+                    "fallback": {
+                      "kind": "literal",
+                      "value": "Legal form unavailable."
+                    }
+                  }
+                }
+              },
+              {
+                "kind": "object",
+                "fields": {
+                  "id": {
+                    "kind": "literal",
+                    "value": "status"
+                  },
+                  "label": {
+                    "kind": "literal",
+                    "value": "Status"
+                  },
+                  "icon": {
+                    "kind": "literal",
+                    "value": {
+                      "name": "pulse-outline",
+                      "provider": "Ionicons"
+                    }
+                  },
+                  "value": {
+                    "kind": "fallback",
+                    "value": {
+                      "kind": "transform",
+                      "value": {
+                        "capability": "state.acquisition",
+                        "path": "selectedCompany.status"
+                      },
+                      "transforms": ["string"]
+                    },
+                    "fallback": {
+                      "kind": "literal",
+                      "value": "Status unavailable."
+                    }
+                  }
+                }
+              }
+            ]
           }
         }
       }
@@ -5224,6 +5682,38 @@
         ]
       }
     },
+    "acquisition-list-sign-out": {
+      "componentId": "acquisition-list-sign-out",
+      "componentType": "Button",
+      "events": {
+        "press": [
+          {
+            "target": {
+              "capability": "auth.signOut",
+              "result": "acquisition-list-sign-out.result"
+            }
+          },
+          {
+            "target": {
+              "capability": "navigator.navigate",
+              "input": {
+                "route": {
+                  "kind": "literal",
+                  "value": "/sign-in"
+                }
+              }
+            },
+            "when": {
+              "source": {
+                "capability": "auth.signOut",
+                "result": "acquisition-list-sign-out.result"
+              },
+              "operator": "exists"
+            }
+          }
+        ]
+      }
+    },
     "list-count": {
       "componentId": "list-count",
       "componentType": "Text",
@@ -5232,17 +5722,51 @@
           "value": {
             "kind": "fallback",
             "value": {
-              "kind": "transform",
-              "value": {
-                "capability": "api.acquisition.company.list",
-                "result": "acquisition.list.companies",
-                "path": "data"
+              "kind": "lookup",
+              "source": {
+                "kind": "transform",
+                "value": {
+                  "capability": "api.acquisition.company.list",
+                  "result": "acquisition.list.companies",
+                  "path": "data"
+                },
+                "transforms": ["length"]
               },
-              "transforms": ["length"]
+              "cases": [
+                {
+                  "key": 1,
+                  "value": {
+                    "kind": "literal",
+                    "value": "1 company"
+                  }
+                }
+              ],
+              "fallback": {
+                "kind": "string",
+                "parts": [
+                  {
+                    "kind": "transform",
+                    "value": {
+                      "kind": "transform",
+                      "value": {
+                        "capability": "api.acquisition.company.list",
+                        "result": "acquisition.list.companies",
+                        "path": "data"
+                      },
+                      "transforms": ["length"]
+                    },
+                    "transforms": ["string"]
+                  },
+                  {
+                    "kind": "literal",
+                    "value": " companies"
+                  }
+                ]
+              }
             },
             "fallback": {
               "kind": "literal",
-              "value": "0"
+              "value": "0 companies"
             }
           }
         }
@@ -5524,6 +6048,50 @@
       "componentId": "list-company-row-website",
       "componentType": "Link",
       "props": {
+        "children": {
+          "value": {
+            "kind": "lookup",
+            "source": {
+              "kind": "transform",
+              "value": {
+                "kind": "fallback",
+                "value": {
+                  "capability": "context.company",
+                  "path": "website"
+                },
+                "fallback": {
+                  "kind": "literal",
+                  "value": ""
+                }
+              },
+              "transforms": ["trim"]
+            },
+            "cases": [
+              {
+                "key": "",
+                "value": {
+                  "kind": "literal",
+                  "value": "No website"
+                }
+              }
+            ],
+            "fallback": {
+              "kind": "transform",
+              "value": {
+                "kind": "fallback",
+                "value": {
+                  "capability": "context.company",
+                  "path": "website"
+                },
+                "fallback": {
+                  "kind": "literal",
+                  "value": ""
+                }
+              },
+              "transforms": ["trim"]
+            }
+          }
+        },
         "href": {
           "value": {
             "kind": "lookup",
@@ -5673,33 +6241,22 @@
           "value": {
             "kind": "fallback",
             "value": {
-              "capability": "api.acquisition.company.get",
-              "result": "acquisition.list.company",
-              "path": "data.uid"
+              "kind": "string",
+              "parts": [
+                {
+                  "kind": "literal",
+                  "value": "UID: "
+                },
+                {
+                  "capability": "api.acquisition.company.get",
+                  "result": "acquisition.list.company",
+                  "path": "data.uid"
+                }
+              ]
             },
             "fallback": {
               "kind": "literal",
               "value": "Select a company from the Acquisition list."
-            }
-          }
-        }
-      }
-    },
-    "list-company-name": {
-      "componentId": "list-company-name",
-      "componentType": "Text",
-      "props": {
-        "text": {
-          "value": {
-            "kind": "fallback",
-            "value": {
-              "capability": "api.acquisition.company.get",
-              "result": "acquisition.list.company",
-              "path": "data.name"
-            },
-            "fallback": {
-              "kind": "literal",
-              "value": "Company name unavailable."
             }
           }
         }
@@ -5725,22 +6282,349 @@
         }
       }
     },
-    "list-company-legal-form": {
-      "componentId": "list-company-legal-form",
-      "componentType": "Text",
+    "list-company-status": {
+      "componentId": "list-company-status",
+      "componentType": "Badge",
       "props": {
-        "text": {
+        "children": {
           "value": {
-            "kind": "fallback",
-            "value": {
+            "kind": "lookup",
+            "source": {
               "capability": "api.acquisition.company.get",
               "result": "acquisition.list.company",
-              "path": "data.legal_form"
+              "path": "data.status"
             },
+            "cases": [
+              {
+                "key": "new",
+                "value": {
+                  "kind": "literal",
+                  "value": "New"
+                }
+              },
+              {
+                "key": "contacted",
+                "value": {
+                  "kind": "literal",
+                  "value": "Contacted"
+                }
+              },
+              {
+                "key": "follow-up",
+                "value": {
+                  "kind": "literal",
+                  "value": "Follow-up"
+                }
+              },
+              {
+                "key": "interested",
+                "value": {
+                  "kind": "literal",
+                  "value": "Interested"
+                }
+              },
+              {
+                "key": "not-interested",
+                "value": {
+                  "kind": "literal",
+                  "value": "Not interested"
+                }
+              }
+            ],
             "fallback": {
-              "kind": "literal",
-              "value": "Legal form unavailable."
+              "kind": "fallback",
+              "value": {
+                "capability": "api.acquisition.company.get",
+                "result": "acquisition.list.company",
+                "path": "data.status"
+              },
+              "fallback": {
+                "kind": "literal",
+                "value": "No status"
+              }
             }
+          }
+        }
+      }
+    },
+    "list-company-basics": {
+      "componentId": "list-company-basics",
+      "componentType": "DescriptionList",
+      "props": {
+        "items": {
+          "value": {
+            "kind": "array",
+            "items": [
+              {
+                "kind": "object",
+                "fields": {
+                  "id": {
+                    "kind": "literal",
+                    "value": "name"
+                  },
+                  "label": {
+                    "kind": "literal",
+                    "value": "Company name"
+                  },
+                  "icon": {
+                    "kind": "literal",
+                    "value": {
+                      "name": "person-outline",
+                      "provider": "Ionicons"
+                    }
+                  },
+                  "value": {
+                    "kind": "fallback",
+                    "value": {
+                      "capability": "api.acquisition.company.get",
+                      "result": "acquisition.list.company",
+                      "path": "data.name"
+                    },
+                    "fallback": {
+                      "kind": "literal",
+                      "value": "Company name unavailable."
+                    }
+                  }
+                }
+              },
+              {
+                "kind": "object",
+                "fields": {
+                  "id": {
+                    "kind": "literal",
+                    "value": "uid"
+                  },
+                  "label": {
+                    "kind": "literal",
+                    "value": "UID"
+                  },
+                  "icon": {
+                    "kind": "literal",
+                    "value": {
+                      "name": "business-outline",
+                      "provider": "Ionicons"
+                    }
+                  },
+                  "value": {
+                    "kind": "fallback",
+                    "value": {
+                      "capability": "api.acquisition.company.get",
+                      "result": "acquisition.list.company",
+                      "path": "data.uid"
+                    },
+                    "fallback": {
+                      "kind": "literal",
+                      "value": "UID unavailable."
+                    }
+                  }
+                }
+              },
+              {
+                "kind": "object",
+                "fields": {
+                  "id": {
+                    "kind": "literal",
+                    "value": "location"
+                  },
+                  "label": {
+                    "kind": "literal",
+                    "value": "Location"
+                  },
+                  "icon": {
+                    "kind": "literal",
+                    "value": {
+                      "name": "location-outline",
+                      "provider": "Ionicons"
+                    }
+                  },
+                  "value": {
+                    "kind": "fallback",
+                    "value": {
+                      "capability": "api.acquisition.company.get",
+                      "result": "acquisition.list.company",
+                      "path": "data.legal_seat"
+                    },
+                    "fallback": {
+                      "kind": "literal",
+                      "value": "Legal seat unavailable."
+                    }
+                  }
+                }
+              },
+              {
+                "kind": "object",
+                "fields": {
+                  "id": {
+                    "kind": "literal",
+                    "value": "legal-form"
+                  },
+                  "label": {
+                    "kind": "literal",
+                    "value": "Legal form"
+                  },
+                  "icon": {
+                    "kind": "literal",
+                    "value": {
+                      "name": "layers-outline",
+                      "provider": "Ionicons"
+                    }
+                  },
+                  "value": {
+                    "kind": "fallback",
+                    "value": {
+                      "capability": "api.acquisition.company.get",
+                      "result": "acquisition.list.company",
+                      "path": "data.legal_form"
+                    },
+                    "fallback": {
+                      "kind": "literal",
+                      "value": "Legal form unavailable."
+                    }
+                  }
+                }
+              },
+              {
+                "kind": "object",
+                "fields": {
+                  "id": {
+                    "kind": "literal",
+                    "value": "website"
+                  },
+                  "label": {
+                    "kind": "literal",
+                    "value": "Website"
+                  },
+                  "icon": {
+                    "kind": "literal",
+                    "value": {
+                      "name": "link-outline",
+                      "provider": "Ionicons"
+                    }
+                  },
+                  "value": {
+                    "kind": "lookup",
+                    "source": {
+                      "kind": "transform",
+                      "value": {
+                        "kind": "fallback",
+                        "value": {
+                          "capability": "api.acquisition.company.get",
+                          "result": "acquisition.list.company",
+                          "path": "data.website"
+                        },
+                        "fallback": {
+                          "kind": "literal",
+                          "value": ""
+                        }
+                      },
+                      "transforms": ["trim"]
+                    },
+                    "cases": [
+                      {
+                        "key": "",
+                        "value": {
+                          "kind": "literal",
+                          "value": "No website"
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "kind": "transform",
+                      "value": {
+                        "kind": "fallback",
+                        "value": {
+                          "capability": "api.acquisition.company.get",
+                          "result": "acquisition.list.company",
+                          "path": "data.website"
+                        },
+                        "fallback": {
+                          "kind": "literal",
+                          "value": ""
+                        }
+                      },
+                      "transforms": ["trim"]
+                    }
+                  }
+                }
+              },
+              {
+                "kind": "object",
+                "fields": {
+                  "id": {
+                    "kind": "literal",
+                    "value": "status"
+                  },
+                  "label": {
+                    "kind": "literal",
+                    "value": "Status"
+                  },
+                  "icon": {
+                    "kind": "literal",
+                    "value": {
+                      "name": "pulse-outline",
+                      "provider": "Ionicons"
+                    }
+                  },
+                  "value": {
+                    "kind": "lookup",
+                    "source": {
+                      "capability": "api.acquisition.company.get",
+                      "result": "acquisition.list.company",
+                      "path": "data.status"
+                    },
+                    "cases": [
+                      {
+                        "key": "new",
+                        "value": {
+                          "kind": "literal",
+                          "value": "New"
+                        }
+                      },
+                      {
+                        "key": "contacted",
+                        "value": {
+                          "kind": "literal",
+                          "value": "Contacted"
+                        }
+                      },
+                      {
+                        "key": "follow-up",
+                        "value": {
+                          "kind": "literal",
+                          "value": "Follow-up"
+                        }
+                      },
+                      {
+                        "key": "interested",
+                        "value": {
+                          "kind": "literal",
+                          "value": "Interested"
+                        }
+                      },
+                      {
+                        "key": "not-interested",
+                        "value": {
+                          "kind": "literal",
+                          "value": "Not interested"
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "kind": "fallback",
+                      "value": {
+                        "capability": "api.acquisition.company.get",
+                        "result": "acquisition.list.company",
+                        "path": "data.status"
+                      },
+                      "fallback": {
+                        "kind": "literal",
+                        "value": "No status"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
           }
         }
       }
@@ -5749,6 +6633,52 @@
       "componentId": "list-website-link",
       "componentType": "Link",
       "props": {
+        "children": {
+          "value": {
+            "kind": "lookup",
+            "source": {
+              "kind": "transform",
+              "value": {
+                "kind": "fallback",
+                "value": {
+                  "capability": "api.acquisition.company.get",
+                  "result": "acquisition.list.company",
+                  "path": "data.website"
+                },
+                "fallback": {
+                  "kind": "literal",
+                  "value": ""
+                }
+              },
+              "transforms": ["trim"]
+            },
+            "cases": [
+              {
+                "key": "",
+                "value": {
+                  "kind": "literal",
+                  "value": "No website"
+                }
+              }
+            ],
+            "fallback": {
+              "kind": "transform",
+              "value": {
+                "kind": "fallback",
+                "value": {
+                  "capability": "api.acquisition.company.get",
+                  "result": "acquisition.list.company",
+                  "path": "data.website"
+                },
+                "fallback": {
+                  "kind": "literal",
+                  "value": ""
+                }
+              },
+              "transforms": ["trim"]
+            }
+          }
+        },
         "href": {
           "value": {
             "kind": "lookup",
@@ -5955,7 +6885,7 @@
     },
     "list-call-outcome": {
       "componentId": "list-call-outcome",
-      "componentType": "RadioGroup",
+      "componentType": "SegmentedControl",
       "props": {
         "value": {
           "value": {
@@ -5990,7 +6920,7 @@
                   "value": "acquisition.list.draft.callOutcome"
                 },
                 "value": {
-                  "capability": "radioGroup.valueChange",
+                  "capability": "segmentedControl.valueChange",
                   "path": "payload.value"
                 }
               }
@@ -6659,48 +7589,54 @@
         }
       }
     },
-    "list-contact-email": {
-      "componentId": "list-contact-email",
-      "componentType": "Text",
-      "props": {
-        "text": {
-          "value": {
-            "kind": "fallback",
-            "value": {
-              "capability": "context.contact",
-              "path": "email"
-            },
-            "fallback": {
-              "kind": "literal",
-              "value": ""
-            }
-          }
-        }
-      }
-    },
-    "list-contact-phone": {
-      "componentId": "list-contact-phone",
-      "componentType": "Text",
-      "props": {
-        "text": {
-          "value": {
-            "kind": "fallback",
-            "value": {
-              "capability": "context.contact",
-              "path": "phone"
-            },
-            "fallback": {
-              "kind": "literal",
-              "value": ""
-            }
-          }
-        }
-      }
-    },
     "list-contact-call": {
       "componentId": "list-contact-call",
       "componentType": "Link",
       "props": {
+        "children": {
+          "value": {
+            "kind": "lookup",
+            "source": {
+              "kind": "transform",
+              "value": {
+                "kind": "fallback",
+                "value": {
+                  "capability": "context.contact",
+                  "path": "phone"
+                },
+                "fallback": {
+                  "kind": "literal",
+                  "value": ""
+                }
+              },
+              "transforms": ["trim"]
+            },
+            "cases": [
+              {
+                "key": "",
+                "value": {
+                  "kind": "literal",
+                  "value": "No phone"
+                }
+              }
+            ],
+            "fallback": {
+              "kind": "transform",
+              "value": {
+                "kind": "fallback",
+                "value": {
+                  "capability": "context.contact",
+                  "path": "phone"
+                },
+                "fallback": {
+                  "kind": "literal",
+                  "value": ""
+                }
+              },
+              "transforms": ["trim"]
+            }
+          }
+        },
         "href": {
           "value": {
             "kind": "lookup",
@@ -6793,6 +7729,50 @@
       "componentId": "list-contact-mail",
       "componentType": "Link",
       "props": {
+        "children": {
+          "value": {
+            "kind": "lookup",
+            "source": {
+              "kind": "transform",
+              "value": {
+                "kind": "fallback",
+                "value": {
+                  "capability": "context.contact",
+                  "path": "email"
+                },
+                "fallback": {
+                  "kind": "literal",
+                  "value": ""
+                }
+              },
+              "transforms": ["trim"]
+            },
+            "cases": [
+              {
+                "key": "",
+                "value": {
+                  "kind": "literal",
+                  "value": "No email"
+                }
+              }
+            ],
+            "fallback": {
+              "kind": "transform",
+              "value": {
+                "kind": "fallback",
+                "value": {
+                  "capability": "context.contact",
+                  "path": "email"
+                },
+                "fallback": {
+                  "kind": "literal",
+                  "value": ""
+                }
+              },
+              "transforms": ["trim"]
+            }
+          }
+        },
         "href": {
           "value": {
             "kind": "lookup",
