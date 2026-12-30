@@ -31,6 +31,9 @@ export default createTrustedZefixWorkerEntry({
   createRequestBudget: (env) =>
     createNeonPostgresRequestBudget({
       connectionString: env.DATABASE_URL ?? '',
-      limit: 10,
+      limit: 30,
+      windowMs: 60000,
+      minIntervalMs: 2000,
+      timeoutMs: 15000,
     }),
 });
