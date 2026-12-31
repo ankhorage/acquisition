@@ -17,7 +17,7 @@ const routes = [
     href: '/list',
     icon: { name: 'list' },
     label: 'Acquisition list',
-    name: 'acquisition-list',
+    name: 'list',
     visible: true,
   },
 ] as const;
@@ -26,7 +26,7 @@ const appearance = {
   background: { themeRole: 'navigation.background' },
   foreground: { themeRole: 'navigation.foreground' },
   divider: { themeRole: 'navigation.divider' },
-  branding: { logo: { mediaId: 'acquisition-flow-mark' }, label: 'ankhorage/flow' },
+  branding: { logo: { mediaId: 'acquisition-target' }, label: 'Acquisition' },
   sidebarBackground: { mediaId: 'acquisition-sidebar-wave' },
   interaction: {
     selected: { themeRole: 'navigation.selected' },

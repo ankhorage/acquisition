@@ -16,6 +16,8 @@ export default createTrustedZefixWorkerEntry({
     'company.discover': 'lindas-zefix.company.discover',
     'company.get-by-uid': 'company.get-by-uid',
     'company.search': 'company.search',
+    'company.search-by-text': 'lindas-zefix.company.search-by-text',
+    'company.search-by-uid': 'lindas-zefix.company.search-by-uid',
     'legal-form.list': 'legal-form.list',
   },
   database: {
