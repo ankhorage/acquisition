@@ -2,6 +2,7 @@ import { useGlobalSearchParams, usePathname, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import type { ReactNode } from 'react';
 import { useMemo } from 'react';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { isSerializableValue } from '@ankhorage/contracts';
 import {
@@ -287,6 +288,7 @@ function resolveGeneratedRuntimeNodeProps(
       : { web: { styleUrl, workerUrl } }),
   };
 }
+const GESTURE_ROOT_STYLE = { flex: 1 } as const;
 /** Render the generated Runtime providers around the application content. */
 export function GeneratedRuntimeShell({ children }: { readonly children: ReactNode }) {
   const { pending: guardPending, revision: guardRevision } = useRuntimeAuthGuard('/sign-in', '/');
@@ -305,18 +307,21 @@ export function GeneratedRuntimeShell({ children }: { readonly children: ReactNo
     [executeCapability, nativeMarkerImages, routeContext],
   );
   return (
-    <ZoraProvider
-      initialMode={manifest.activeThemeMode}
-      themeConfig={manifest.themes[manifest.activeThemeId]}
-    >
-      <GeneratedRuntimeStatusBar route={routeContext.route} />
-      <ExpoRuntimeProviders providers={[]}>
-        <ManifestProvider manifest={manifest} stateAdapter={stateAdapter}>
-          <RuntimeRendererConfigProvider key={guardRevision} value={runtimeConfig}>
-            {guardPending ? null : children}
-          </RuntimeRendererConfigProvider>
-        </ManifestProvider>
-      </ExpoRuntimeProviders>
-    </ZoraProvider>
+    <GestureHandlerRootView style={GESTURE_ROOT_STYLE}>
+      <ZoraProvider
+        bottomSheet
+        initialMode={manifest.activeThemeMode}
+        themeConfig={manifest.themes[manifest.activeThemeId]}
+      >
+        <GeneratedRuntimeStatusBar route={routeContext.route} />
+        <ExpoRuntimeProviders providers={[]}>
+          <ManifestProvider manifest={manifest} stateAdapter={stateAdapter}>
+            <RuntimeRendererConfigProvider key={guardRevision} value={runtimeConfig}>
+              {guardPending ? null : children}
+            </RuntimeRendererConfigProvider>
+          </ManifestProvider>
+        </ExpoRuntimeProviders>
+      </ZoraProvider>
+    </GestureHandlerRootView>
   );
 }
