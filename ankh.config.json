@@ -205,7 +205,7 @@
               "source": "control-plane",
               "name": "cloudflare"
             },
-            "compatibilityDate": "2026-11-01",
+            "compatibilityDate": "2026-12-31",
             "domain": "acquisition.ankhorage.com",
             "assets": {
               "directory": "dist/web"
@@ -3710,6 +3710,17 @@
                   "path": "payload.value"
                 }
               }
+            },
+            "when": {
+              "source": {
+                "capability": "select.valueChange",
+                "path": "payload.value"
+              },
+              "operator": "neq",
+              "value": {
+                "kind": "literal",
+                "value": ""
+              }
             }
           },
           {
@@ -3915,6 +3926,61 @@
                     "value": 0
                   }
                 }
+              }
+            },
+            "when": {
+              "source": {
+                "capability": "select.valueChange",
+                "path": "payload.value"
+              },
+              "operator": "neq",
+              "value": {
+                "kind": "literal",
+                "value": ""
+              }
+            }
+          },
+          {
+            "target": {
+              "capability": "state.delete",
+              "input": {
+                "path": {
+                  "kind": "literal",
+                  "value": "acquisition.filters.canton"
+                }
+              }
+            },
+            "when": {
+              "source": {
+                "capability": "select.valueChange",
+                "path": "payload.value"
+              },
+              "operator": "eq",
+              "value": {
+                "kind": "literal",
+                "value": ""
+              }
+            }
+          },
+          {
+            "target": {
+              "capability": "state.delete",
+              "input": {
+                "path": {
+                  "kind": "literal",
+                  "value": "acquisition.filters.cantonId"
+                }
+              }
+            },
+            "when": {
+              "source": {
+                "capability": "select.valueChange",
+                "path": "payload.value"
+              },
+              "operator": "eq",
+              "value": {
+                "kind": "literal",
+                "value": ""
               }
             }
           },

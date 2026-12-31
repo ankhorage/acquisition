@@ -288,6 +288,7 @@ function resolveGeneratedRuntimeNodeProps(
       : { web: { styleUrl, workerUrl } }),
   };
 }
+const GESTURE_ROOT_STYLE = { flex: 1 } as const;
 /** Render the generated Runtime providers around the application content. */
 export function GeneratedRuntimeShell({ children }: { readonly children: ReactNode }) {
   const { pending: guardPending, revision: guardRevision } = useRuntimeAuthGuard('/sign-in', '/');
@@ -306,7 +307,7 @@ export function GeneratedRuntimeShell({ children }: { readonly children: ReactNo
     [executeCapability, nativeMarkerImages, routeContext],
   );
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
+    <GestureHandlerRootView style={GESTURE_ROOT_STYLE}>
       <ZoraProvider
         bottomSheet
         initialMode={manifest.activeThemeMode}
