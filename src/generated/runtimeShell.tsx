@@ -1,7 +1,7 @@
 import { useGlobalSearchParams, usePathname, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import type { ReactNode } from 'react';
-import { useMemo } from 'react';
+import { Fragment, useMemo } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { isSerializableValue } from '@ankhorage/contracts';
@@ -289,7 +289,7 @@ function resolveGeneratedRuntimeNodeProps(
   };
 }
 const GESTURE_ROOT_STYLE = { flex: 1 } as const;
-/** Render the generated Runtime providers around the application content. */
+/** Compose the Runtime contexts around the ZORA overlay host so overlay content inherits them. */
 export function GeneratedRuntimeShell({ children }: { readonly children: ReactNode }) {
   const { pending: guardPending, revision: guardRevision } = useRuntimeAuthGuard('/sign-in', '/');
   const { executeCapability, routeContext, stateAdapter } = useGeneratedRuntimeConfig();
@@ -307,21 +307,21 @@ export function GeneratedRuntimeShell({ children }: { readonly children: ReactNo
     [executeCapability, nativeMarkerImages, routeContext],
   );
   return (
-    <GestureHandlerRootView style={GESTURE_ROOT_STYLE}>
-      <ZoraProvider
-        bottomSheet
-        initialMode={manifest.activeThemeMode}
-        themeConfig={manifest.themes[manifest.activeThemeId]}
-      >
-        <GeneratedRuntimeStatusBar route={routeContext.route} />
-        <ExpoRuntimeProviders providers={[]}>
-          <ManifestProvider manifest={manifest} stateAdapter={stateAdapter}>
-            <RuntimeRendererConfigProvider key={guardRevision} value={runtimeConfig}>
-              {guardPending ? null : children}
-            </RuntimeRendererConfigProvider>
-          </ManifestProvider>
-        </ExpoRuntimeProviders>
-      </ZoraProvider>
-    </GestureHandlerRootView>
+    <ManifestProvider manifest={manifest} stateAdapter={stateAdapter}>
+      <RuntimeRendererConfigProvider value={runtimeConfig}>
+        <GestureHandlerRootView style={GESTURE_ROOT_STYLE}>
+          <ZoraProvider
+            bottomSheet
+            initialMode={manifest.activeThemeMode}
+            themeConfig={manifest.themes[manifest.activeThemeId]}
+          >
+            <GeneratedRuntimeStatusBar route={routeContext.route} />
+            <ExpoRuntimeProviders providers={[]}>
+              <Fragment key={guardRevision}>{guardPending ? null : children}</Fragment>
+            </ExpoRuntimeProviders>
+          </ZoraProvider>
+        </GestureHandlerRootView>
+      </RuntimeRendererConfigProvider>
+    </ManifestProvider>
   );
 }
